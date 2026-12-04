@@ -208,7 +208,6 @@ var PERSONS = {
 
 var TASKS = [
   {p:"紫",   t:"台湾风景 MV 素材拍摄（只拍风景，不露脸；配音后期线上完成）", d:"12/10", date:"2026-12-10", key:true},
-  {p:"紫",   t:"MV 脚本，发群审核", d:"周日", date:"2026-12-06", key:true},
   {p:"紫",   t:"海报一份", d:"12/10", date:"2026-12-10"},
   {p:"紫",   t:"法律问答环节", d:"活动前几天", date:null},
   {p:"紫",   t:"合同核对与合规风控（包括对机构合作协议和游轮、场地合同）", d:"继续进行", date:null, key:true},
@@ -223,6 +222,8 @@ var TASKS = [
   {p:"清晏", t:"协同蜜柑与另外两家机构洽谈合作，谈游轮跨年场是否一起办、分摊前期花费", d:"12/7–8，死线 12/11–12", date:"2026-12-07", key:true},
   {p:"清晏", t:"游轮：价格、订位、酒水茶歇协议价", d:"12/15 前", date:"2026-12-15"},
   {p:"清晏", t:"场地：谈分成", d:"12/15 前", date:"2026-12-15"},
+  // 2026-12-05 用户纠正：周日 MV 脚本属庆晏（PDF 原列在紫名下），已移至庆晏
+  {p:"庆晏", t:"MV 脚本，发群审核", d:"周日", date:"2026-12-06", key:true},
   {p:"庆晏", t:"海报一份", d:"12/10", date:"2026-12-10"},
   {p:"庆晏", t:"MV 素材", d:"12/10", date:"2026-12-10"},
   {p:"庆晏", t:"活动物料（金箔卡片等）方案确定", d:"12/10", date:"2026-12-10", key:true},
@@ -262,9 +263,9 @@ function progressPct(endMs){
 }
 /* 下一个关键节点：最近的未到期时间点；全部过期则取最近过期的一项 */
 var DEADLINES = [];
-TASKS.forEach(function(t){ if (t.date) DEADLINES.push({ end: endOfDay(t.date), label: t.d + " · " + t.p + "：" + t.t }); });
-TIMELINE.forEach(function(it){ DEADLINES.push({ end: endOfDay(it.d), label: it.date + " · " + (it.who ? it.who + "：" : "") + it.title }); });
-DEADLINES.sort(function(a, b){ return a.end - b.end; });
+TASKS.forEach(function(t){ if (t.date) DEADLINES.push({ end: endOfDay(t.date), label: t.d + " · " + t.p + "：" + t.t, src: 1 }); });
+TIMELINE.forEach(function(it){ DEADLINES.push({ end: endOfDay(it.d), label: it.date + " · " + (it.who ? it.who + "：" : "") + it.title, src: 0 }); });
+DEADLINES.sort(function(a, b){ return a.end - b.end || a.src - b.src; });
 
 var STORE_KEY = "event-tasks-done-v1";
 var done = {};
@@ -276,13 +277,14 @@ var state = { tab:"all", q:"", onlyKey:false };
 function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
 function buildTabs(){
+  function count(p){ return TASKS.filter(function(t){ return t.p === p; }).length; }
   var tabs = [
     {id:"all", label:"全部任务", n:TASKS.length},
     {id:"timeline", label:"时间节点", n:TIMELINE.length},
-    {id:"紫", label:"紫", n:5},
-    {id:"蜜柑", label:"蜜柑", n:6},
-    {id:"清晏", label:"清晏", n:5},
-    {id:"庆晏", label:"庆晏", n:5}
+    {id:"紫", label:"紫", n:count("紫")},
+    {id:"蜜柑", label:"蜜柑", n:count("蜜柑")},
+    {id:"清晏", label:"清晏", n:count("清晏")},
+    {id:"庆晏", label:"庆晏", n:count("庆晏")}
   ];
   var html = tabs.map(function(t){
     return '<button role="tab" data-tab="'+t.id+'" class="'+(state.tab===t.id?"active":"")+'">'
