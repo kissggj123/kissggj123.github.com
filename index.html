@@ -42,7 +42,7 @@
   .keyinfo h2{font-family:"Songti SC","Noto Serif SC",serif;font-size:19px;
     display:flex;align-items:center;gap:8px;margin-bottom:12px}
   .keyinfo h2::before{content:"";width:4px;height:20px;background:var(--gold);border-radius:2px}
-  .keygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .keygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   @media(max-width:760px){.keygrid{grid-template-columns:1fr 1fr}}
   @media(max-width:420px){.keygrid{grid-template-columns:1fr}}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;
@@ -168,23 +168,17 @@
       <div class="stat">
         <div class="label">12/10 · 周四 — 大限</div>
         <div class="big">全部物料完成</div>
-        <div class="sub">MV 素材 · 海报 · Logo · 活动物料，商标定稿开始宣传</div>
+        <div class="sub">MV 素材 · 海报 · Logo · 活动物料，商标定稿开始宣传<br>负责人：全员 — 紫 · 蜜柑 · 清晏 · 庆晏</div>
         <div class="remain js-remain" data-end="2026-12-10T23:59:59">—</div>
         <div class="pbar"><div class="pfill js-pfill" data-end="2026-12-10T23:59:59" style="width:0%"></div></div>
       </div>
       <div class="stat">
         <div class="label">12/15 · 周二 — 确定日</div>
         <div class="big">场地 · 茶歇 · 游轮</div>
-        <div class="sub">小洋房场地、茶歇饮品与调酒师、游轮全部确定，谈协议价</div>
+        <div class="sub">小洋房场地、茶歇饮品与调酒师、游轮全部确定，谈协议价<br>负责人：蜜柑 · 清晏 · 庆晏</div>
         <div class="remain js-remain" data-end="2026-12-15T23:59:59">—</div>
         <div class="pbar"><div class="pfill js-pfill" data-end="2026-12-15T23:59:59" style="width:0%"></div></div>
       </div>
-      <div class="stat">
-        <div class="label">整体进度</div>
-        <div class="big" id="overall-num">—</div>
-        <div class="sub">点击任务左侧圆圈标记完成，进度实时更新</div>
-        <div class="pbar"><div class="pfill green" id="overall-fill" style="width:0%"></div></div>
-        <div class="pbar-label"><span>已完成</span><b id="overall-pct">—</b></div>
       </div>
     </div>
   </section>
@@ -237,18 +231,19 @@ var TASKS = [
 ];
 
 var TIMELINE = [
-  {date:"12/06", wd:"周日", title:"庆晏 MV 脚本完成并发群审核", detail:"脚本发群，团队审核。", d:"2026-12-06", key:true},
-  {date:"12/07–08", wd:"周一–周二", title:"与另外两家机构洽谈合作", detail:"理想时段，需看蜜柑空档。", d:"2026-12-07", key:true},
-  {date:"12/10", wd:"周四", title:"MV 素材、海报、Logo、活动物料全部完成", detail:"每人一份海报；商标定稿并开始宣传；去看小红书参考活动、考察场景布置；10 日后可宣发游轮活动。", d:"2026-12-10", key:true},
-  {date:"12/11–12", wd:"周五–周六", title:"与另外两家机构洽谈合作的死线", detail:"合作谈判最晚到这两天。", d:"2026-12-11"},
-  {date:"12/15", wd:"周二", title:"场地、茶歇、游轮全部确定", detail:"上海小洋房场地、茶歇饮品和调酒师、游轮全部确定，并洽谈酒水、茶歇协议价。", d:"2026-12-15", key:true},
-  {date:"12/19 或 20", wd:"周六 / 周日", title:"上海小洋房第一场活动", detail:"日期待定。", d:"2026-12-19", key:true},
-  {date:"约 12/29–31", wd:"周二 – 周四", title:"游轮跨年场", detail:"与第一场相隔约 10 天。", d:"2026-12-29", key:true}
+  {date:"12/06", wd:"周日", title:"MV 脚本完成并发群审核", detail:"脚本发群，团队审核。", d:"2026-12-06", key:true, who:"庆晏"},
+  {date:"12/07–08", wd:"周一–周二", title:"与另外两家机构洽谈合作", detail:"理想时段，需看蜜柑空档。", d:"2026-12-07", key:true, who:"蜜柑 · 清晏"},
+  {date:"12/10", wd:"周四", title:"MV 素材、海报、Logo、活动物料全部完成", detail:"每人一份海报；商标定稿并开始宣传；去看小红书参考活动、考察场景布置；10 日后可宣发游轮活动。", d:"2026-12-10", key:true, who:"全员"},
+  {date:"12/11–12", wd:"周五–周六", title:"与另外两家机构洽谈合作的死线", detail:"合作谈判最晚到这两天。", d:"2026-12-11", who:"蜜柑 · 清晏"},
+  {date:"12/15", wd:"周二", title:"场地、茶歇、游轮全部确定", detail:"上海小洋房场地、茶歇饮品和调酒师、游轮全部确定，并洽谈酒水、茶歇协议价。", d:"2026-12-15", key:true, who:"蜜柑 · 清晏 · 庆晏"},
+  {date:"12/19 或 20", wd:"周六 / 周日", title:"上海小洋房第一场活动", detail:"日期待定。", d:"2026-12-19", key:true, who:"全员"},
+  {date:"约 12/29–31", wd:"周二 – 周四", title:"游轮跨年场", detail:"与第一场相隔约 10 天。", d:"2026-12-29", key:true, who:"全员"}
 ];
 
 /* ---- 时间工具：实时计算，允许负数 ---- */
 var PROJECT_START = new Date("2026-12-04T00:00:00").getTime();
 function endOfDay(ds){ var d = new Date(ds + "T00:00:00"); d.setHours(23,59,59,999); return d.getTime(); }
+function parseEnd(v){ var n = Number(v); return isNaN(n) ? Date.parse(v) : n; }
 function pad(n){ return (n < 10 ? "0" : "") + n; }
 function fmtRemain(ms){
   var neg = ms < 0, a = Math.abs(ms);
@@ -267,8 +262,8 @@ function progressPct(endMs){
 }
 /* 下一个关键节点：最近的未到期时间点；全部过期则取最近过期的一项 */
 var DEADLINES = [];
-TASKS.forEach(function(t){ if (t.date) DEADLINES.push({ end: endOfDay(t.date), label: t.d + " · " + t.t }); });
-TIMELINE.forEach(function(it){ DEADLINES.push({ end: endOfDay(it.d), label: it.date + " · " + it.title }); });
+TASKS.forEach(function(t){ if (t.date) DEADLINES.push({ end: endOfDay(t.date), label: t.d + " · " + t.p + "：" + t.t }); });
+TIMELINE.forEach(function(it){ DEADLINES.push({ end: endOfDay(it.d), label: it.date + " · " + (it.who ? it.who + "：" : "") + it.title }); });
 DEADLINES.sort(function(a, b){ return a.end - b.end; });
 
 var STORE_KEY = "event-tasks-done-v1";
@@ -340,7 +335,7 @@ function render(){
       return '<div class="tl-item'+(Date.now() > endMs ? " hot" : "")+(it.key ? " key-item" : "")+'">'
         + '<div class="tl-date">'+esc(it.date)+' · '+esc(it.wd)
         + ' <span class="left js-remain-word" data-end="'+endMs+'"></span></div>'
-        + '<div class="tl-title">'+esc(it.title)+(it.key ? ' <span class="badge key">★ 关键</span>' : '')+'</div>'
+        + '<div class="tl-title">'+esc(it.title)+(it.key ? ' <span class="badge key">★ 关键</span>' : '')+(it.who ? ' <span class="badge">负责人：'+esc(it.who)+'</span>' : '')+'</div>'
         + '<div class="tl-detail">'+esc(it.detail)+'</div>'
         + '<div class="pbar"><div class="pfill js-pfill" data-end="'+endMs+'" style="width:0%"></div></div>'
         + '</div>';
@@ -380,18 +375,10 @@ function render(){
     c.onclick = function(){
       var i = c.getAttribute("data-i");
       if(done[i]) delete done[i]; else done[i] = 1;
-      saveDone(); render(); updateOverall();
+      saveDone(); render();
     };
   });
   tick();
-}
-
-function updateOverall(){
-  var dc = TASKS.filter(function(t,i){ return done[i]; }).length;
-  var pct = Math.round(dc / TASKS.length * 100);
-  document.getElementById("overall-num").textContent = "已完成 " + dc + " / " + TASKS.length;
-  document.getElementById("overall-fill").style.width = pct + "%";
-  document.getElementById("overall-pct").textContent = pct + "%";
 }
 
 /* ---- 每秒实时刷新：倒计时、剩余时间、进度条 ---- */
@@ -399,7 +386,7 @@ function tick(){
   var now = Date.now();
   /* 所有剩余时间文本（带秒，允许负数） */
   document.querySelectorAll(".js-remain").forEach(function(el){
-    var end = parseInt(el.getAttribute("data-end"), 10);
+    var end = parseEnd(el.getAttribute("data-end"));
     var ms = end - now;
     el.textContent = (ms < 0 ? "已超期 " : "剩余 ") + fmtRemain(ms);
     el.classList.toggle("overdue", ms < 0);
@@ -407,7 +394,7 @@ function tick(){
     el.classList.toggle("due-week", ms > 3 * 86400000 && ms <= 7 * 86400000);
   });
   document.querySelectorAll(".js-remain-word").forEach(function(el){
-    var end = parseInt(el.getAttribute("data-end"), 10);
+    var end = parseEnd(el.getAttribute("data-end"));
     var ms = end - now;
     el.textContent = fmtRemainWord(ms) + " · " + fmtRemain(ms);
     el.classList.toggle("soon", ms < 3 * 86400000);
@@ -415,7 +402,7 @@ function tick(){
   });
   /* 所有进度条：从 12/04 立项起到截止日；超期则溢出变红 */
   document.querySelectorAll(".js-pfill").forEach(function(el){
-    var end = parseInt(el.getAttribute("data-end"), 10);
+    var end = parseEnd(el.getAttribute("data-end"));
     var pct = progressPct(end);
     el.style.width = Math.min(Math.max(pct, 0), 125) + "%";
     el.classList.toggle("over", pct > 100);
@@ -448,7 +435,6 @@ document.getElementById("clear").onclick = function(){
   input.value = ""; state.q = ""; render(); input.focus();
 };
 render();
-updateOverall();
 setInterval(tick, 1000);
 </script>
 </body>
