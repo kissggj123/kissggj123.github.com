@@ -2,133 +2,297 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#ff6b9d">
-<meta name="description" content="兔可可的魔塔档案馆 — 用一场魔塔冒险收藏 180 个开源项目">
-<title>兔可可的魔塔档案馆</title>
-<link rel="icon" href="./favicon.ico">
-<link rel="manifest" href="./manifest-car.json">
-<link rel="stylesheet" href="./css/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第一场活动及游轮跨年场 · 团队分工表</title>
+<style>
+  :root{
+    --bg:#faf6ef; --card:#fffdf8; --ink:#2b2620; --muted:#8a7f70;
+    --line:#e8dfd0; --gold:#a67c2e; --gold-soft:#f3e8cf;
+    --green:#1f4d3a; --green-soft:#e3efe8;
+    --red:#b04a3a; --red-soft:#f7e3de;
+    --purple:#7b5ea7; --orange:#d97b29; --teal:#2e7d6b; --rose:#b04a5a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(135deg,#1f4d3a 0%,#2c5f49 60%,#3a6b52 100%);
+    color:#fff;padding:44px 20px 36px;text-align:center}
+  header .kicker{font-size:12px;letter-spacing:.35em;color:#d8c08a;margin-bottom:12px}
+  header h1{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(24px,5vw,36px);
+    font-weight:700;letter-spacing:.04em;line-height:1.35}
+  header p{margin-top:10px;font-size:14px;color:#cfe0d4}
+  header p b{color:#f0d9a0;font-weight:600}
+  main{max-width:880px;margin:0 auto;padding:24px 16px 60px}
+  .events{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:-18px 0 22px}
+  @media(max-width:640px){.events{grid-template-columns:1fr}}
+  .event{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;box-shadow:0 2px 10px rgba(43,38,32,.05)}
+  .event .tag{display:inline-block;font-size:11px;letter-spacing:.2em;padding:3px 9px;
+    border-radius:99px;margin-bottom:9px}
+  .event:first-child .tag{background:var(--gold-soft);color:var(--gold)}
+  .event:last-child .tag{background:#fdeeda;color:#a35c00}
+  .event h2{font-family:"Songti SC","Noto Serif SC",serif;font-size:19px;margin-bottom:4px}
+  .event .date{font-size:15px;font-weight:700;color:var(--green)}
+  .event .date small{font-weight:400;color:var(--muted);font-size:12px;margin-left:4px}
+  .event p{font-size:13px;color:var(--muted);margin-top:6px}
+  .controls{position:sticky;top:0;z-index:10;background:var(--bg);
+    padding:6px 0 12px}
+  .search{display:flex;align-items:center;background:var(--card);
+    border:1px solid var(--line);border-radius:99px;padding:0 8px 0 16px;
+    box-shadow:0 2px 8px rgba(43,38,32,.04)}
+  .search input{flex:1;border:none;outline:none;background:transparent;
+    font-size:15px;padding:12px 8px 12px 0;color:var(--ink)}
+  .search input::placeholder{color:#b7ab99}
+  .search button{border:none;background:none;color:var(--muted);font-size:15px;
+    cursor:pointer;padding:6px 10px;border-radius:99px}
+  .search button:hover{color:var(--ink);background:#f0e9db}
+  .tabs{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px;
+    scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);
+    color:var(--ink);font-size:14px;padding:8px 14px;border-radius:99px;cursor:pointer}
+  .tabs button .n{font-size:11px;color:var(--muted);margin-left:4px}
+  .tabs button.active{background:var(--green);border-color:var(--green);color:#fff}
+  .tabs button.active .n{color:#cfe0d4}
+  .count{font-size:13px;color:var(--muted);margin:14px 2px 10px}
+  .count b{color:var(--ink)}
+  .person-group{margin-bottom:20px}
+  .person-head{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px}
+  .person-head h3{font-family:"Songti SC","Noto Serif SC",serif;font-size:19px}
+  .person-head .who{font-size:12px;color:var(--muted)}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .task{display:flex;gap:12px;align-items:flex-start;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:9px}
+  .task.done{opacity:.55}
+  .task.done .task-text{text-decoration:line-through}
+  .check{flex:0 0 auto;width:22px;height:22px;border-radius:50%;
+    border:2px solid #cfc4ae;background:#fff;cursor:pointer;margin-top:2px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:#fff;line-height:1}
+  .check.on{background:var(--green);border-color:var(--green)}
+  .task-body{flex:1;min-width:0}
+  .task-text{font-size:15px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .badge{font-size:12px;padding:2px 9px;border-radius:99px;background:#f0e9db;color:#6d5f4c}
+  .badge.due-soon{background:var(--red-soft);color:var(--red);font-weight:600}
+  .badge.due-week{background:var(--gold-soft);color:#8a6414;font-weight:600}
+  .badge.person{color:#fff}
+  .timeline{position:relative;margin-left:8px;padding-left:26px}
+  .timeline::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;
+    width:2px;background:var(--line)}
+  .tl-item{position:relative;padding-bottom:20px}
+  .tl-item::before{content:"";position:absolute;left:-26px;top:7px;width:14px;height:14px;
+    border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+  .tl-item.hot::before{border-color:var(--red)}
+  .tl-date{font-size:13px;font-weight:700;color:var(--green)}
+  .tl-date .left{font-weight:600;font-size:12px;margin-left:6px}
+  .tl-date .left.soon{color:var(--red)}
+  .tl-date .left.week{color:#8a6414}
+  .tl-title{font-family:"Songti SC","Noto Serif SC",serif;font-size:17px;margin:2px 0}
+  .tl-detail{font-size:14px;color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:24px 0 8px;
+    border-top:1px solid var(--line);margin-top:28px}
+</style>
 </head>
 <body>
+<header>
+  <div class="kicker">TEAM TASKS · 2026 DEC</div>
+  <h1>第一场活动及游轮跨年场<br>团队分工表</h1>
+  <p>上海小洋房首场 <b>12 月 19 或 20 日</b>　·　游轮跨年场 <b>约 12 月 29–31 日</b></p>
+</header>
 
-<div id="boot"></div>
-<div id="fade"></div>
-<button id="skinToggle" onclick="toggleSkin()">🖥 CRT</button>
+<main>
+  <section class="events">
+    <div class="event">
+      <span class="tag">第一场活动</span>
+      <h2>上海小洋房</h2>
+      <div class="date">12 月 19 或 20 日<small>周六 / 周日 · 日期待定</small></div>
+      <p>场地、茶歇饮品与调酒师 12 月 15 日前全部确定，并洽谈酒水、茶歇协议价。</p>
+    </div>
+    <div class="event">
+      <span class="tag">跨年场</span>
+      <h2>游轮跨年</h2>
+      <div class="date">约 12 月 29–31 日<small>周二 – 周四 · 与第一场相隔约 10 天</small></div>
+      <p>游轮价格、订位与酒水茶歇协议价 12 月 15 日前确定；10 日后可开始宣发。</p>
+    </div>
+  </section>
 
-<div id="game">
-  <div id="status"></div>
-  <div id="mapWrap"><div id="map"></div></div>
-  <div id="menuBtns">
-    <button onclick="UI.codex()">📖 图鉴</button>
-    <button onclick="UI.ach()">🏆 成就</button>
-    <button onclick="UI.bag()">🎒 角色</button>
-    <button onclick="UI.charge()" style="background:var(--gold);color:#5a3a00;font-weight:700">💰 充值</button>
-    <button onclick="UI.settings()">⚙️</button>
+  <div class="controls">
+    <div class="search">
+      <input id="q" type="search" placeholder="搜索任务、人名、关键词…（如 海报 / 游轮 / logo）" autocomplete="off">
+      <button id="clear" title="清空">✕</button>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
   </div>
-  <div id="dialog">
-    <div class="face">🐰</div>
-    <div class="name">兔可可</div>
-    <div class="txt" id="dlgTxt"></div>
-    <div class="opts" id="dlgOpts"></div>
-    <div class="hint">点击继续 ▾</div>
-  </div>
-  <div id="dpad">
-    <span></span><button onclick="Game.tryMove(0,-1)">↑</button><span></span>
-    <button onclick="Game.tryMove(-1,0)">←</button><button onclick="Game.tryMove(0,1)">↓</button><button onclick="Game.tryMove(1,0)">→</button>
-  </div>
-</div>
 
-<!-- 战斗预览 -->
-<div class="modal" id="mBattle"><div class="card">
-  <h3>⚔️ 遭遇 <span id="bName"></span></h3>
-  <div class="bp">
-    <div class="col">玩家<div class="mono" id="bMe"></div></div>
-    <div class="col"><span id="bFoe"></span><div class="mono" id="bCalc"></div></div>
-  </div>
-  <div id="bSkill"></div>
-  <div class="row">
-    <button class="btn-main" id="bGo">开战</button>
-    <button class="btn-alt" onclick="UI.close('mBattle')">撤退</button>
-  </div>
-</div></div>
+  <p class="count" id="count"></p>
+  <div id="view"></div>
+  <div class="empty" id="empty" hidden>没有匹配的内容，换个关键词或切换 Tab 试试。</div>
 
-<!-- 项目/装备事件卡 -->
-<div class="modal" id="mEvent"><div class="card" id="evCard">
-  <h3 id="evIcon">📦</h3>
-  <div class="sub" id="evName"></div>
-  <div class="body" id="evBody"></div>
-  <div class="row" id="evBtns"></div>
-</div></div>
+  <footer>内容来源：第一场活动及游轮跨年场 · 团队分工表（PDF） · 生成于 2026 年 12 月 4 日<br>点击任务左侧圆圈可标记完成，状态保存在本机浏览器中。</footer>
+</main>
 
-<!-- 商店 -->
-<div class="modal" id="mShop"><div class="card">
-  <h3>🛒 兔可可商店</h3>
-  <div class="sub">宝石：<b id="shopGem">0</b> · XP：<b id="shopXp">0</b></div>
-  <div class="body" id="shopList"></div>
-  <div class="row"><button class="btn-alt" onclick="UI.close('mShop')">离开</button></div>
-</div></div>
-
-<!-- 充值中心 -->
-<div class="modal" id="mCharge"><div class="card">
-  <h3>💰 充值中心</h3>
-  <div class="sub">所有充值均可 100% 免单 · 支付后立即到账</div>
-  <div class="body" id="chargeList" style="text-align:left;max-height:50vh;overflow:auto"></div>
-  <div class="row"><button class="btn-alt" onclick="UI.close('mCharge')">关闭</button></div>
-</div></div>
-
-<!-- 收银台（沉浸式模拟支付，全虚构渠道） -->
-<div class="modal" id="mPay"><div class="card" style="max-width:380px">
-  <h3 style="text-align:left;border-bottom:2px solid var(--accent2);padding-bottom:8px" id="payTitle">礼包</h3>
-  <div class="sub" style="text-align:left">订单号：<span id="payNo" style="font-family:Consolas"></span> · 商户：兔可可档案馆</div>
-  <div class="body" style="text-align:center">
-    <div style="font-size:12px;color:var(--dim)" id="payDesc"></div>
-    <div id="price"></div>
-    <div id="free">FREE 🎉</div>
-    <div id="paySpin"></div>
-    <div id="payMsg" style="min-height:20px;font-size:13px;color:var(--dim)"></div>
-  </div>
-  <div class="row" id="payBtns" style="flex-direction:column;align-items:stretch;gap:8px"></div>
-</div></div>
-
-<!-- 图鉴/成就/角色/设置 共用 -->
-<div class="modal" id="mInfo"><div class="card">
-  <h3 id="infoTitle"></h3>
-  <div class="body" id="infoBody" style="max-height:50vh;overflow:auto"></div>
-  <div class="row"><button class="btn-alt" onclick="UI.close('mInfo')">关闭</button></div>
-</div></div>
-
-<!-- 通关结算 -->
-<div class="modal" id="mEnd"><div class="card">
-  <h3>🏁 通关结算</h3>
-  <div class="body" id="endBody" style="text-align:center"></div>
-  <div class="row" id="endBtns"></div>
-</div></div>
-
-<div id="toast"></div>
-<canvas id="confetti"></canvas>
-
-<script src="./js/story.js"></script>
-<script src="./js/ai.js"></script>
-<script src="./js/engine.js"></script>
 <script>
-/* ---- Service Worker 引导：保留注册（car.html 依赖），但清理旧站全量缓存 ----
- * 不 unregister、不强制刷新；只删除旧版 bunny-cc-* 预缓存（保留 overrides 热更新缓存），
- * 并让 SW 立即 update 到新版本（新 SW 对新站路径直通不缓存）。 */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', async () => {
-    try {
-      const reg = await navigator.serviceWorker.register('./service-worker.js');
-      const names = await caches.keys();
-      await Promise.all(
-        names.filter(n => /^bunny-cc-v/.test(n))     /* 旧版全量预缓存 */
-             .map(n => caches.delete(n))
-      );
-      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      reg.update();
-    } catch (e) { /* SW 不可用不影响游戏 */ }
+var PERSONS = {
+  "紫":   { color:"#7b5ea7", role:"MV 拍摄 · 脚本 · 法务合规" },
+  "蜜柑": { color:"#d97b29", role:"Logo · 商务洽谈 · 游轮场地" },
+  "清晏": { color:"#2e7d6b", role:"协同洽谈 · 游轮场地" },
+  "庆晏": { color:"#b04a5a", role:"活动物料 · 茶歇 · 小红书" }
+};
+
+var TASKS = [
+  {p:"紫",   t:"台湾风景 MV 素材拍摄（只拍风景，不露脸；配音后期线上完成）", d:"12/10", date:"2026-12-10"},
+  {p:"紫",   t:"MV 脚本，发群审核", d:"周日", date:"2026-12-06"},
+  {p:"紫",   t:"海报一份", d:"12/10", date:"2026-12-10"},
+  {p:"紫",   t:"法律问答环节", d:"活动前几天", date:null},
+  {p:"紫",   t:"合同核对与合规风控（包括对机构合作协议和游轮、场地合同）", d:"继续进行", date:null},
+  {p:"蜜柑", t:"Logo 重新设计（强调中间隔断，可作商标）", d:"12/10", date:"2026-12-10"},
+  {p:"蜜柑", t:"MV 素材", d:"12/10", date:"2026-12-10"},
+  {p:"蜜柑", t:"海报一份", d:"12/10", date:"2026-12-10"},
+  {p:"蜜柑", t:"与另外两家机构洽谈合作", d:"12/7–8，死线 12/11–12", date:"2026-12-07"},
+  {p:"蜜柑", t:"游轮：价格、订位、酒水茶歇协议价", d:"12/15 前", date:"2026-12-15"},
+  {p:"蜜柑", t:"场地：谈分成", d:"12/15 前", date:"2026-12-15"},
+  {p:"清晏", t:"海报一份", d:"12/10", date:"2026-12-10"},
+  {p:"清晏", t:"MV 素材", d:"12/10", date:"2026-12-10"},
+  {p:"清晏", t:"协同蜜柑与另外两家机构洽谈合作，谈游轮跨年场是否一起办、分摊前期花费", d:"12/7–8，死线 12/11–12", date:"2026-12-07"},
+  {p:"清晏", t:"游轮：价格、订位、酒水茶歇协议价", d:"12/15 前", date:"2026-12-15"},
+  {p:"清晏", t:"场地：谈分成", d:"12/15 前", date:"2026-12-15"},
+  {p:"庆晏", t:"海报一份", d:"12/10", date:"2026-12-10"},
+  {p:"庆晏", t:"MV 素材", d:"12/10", date:"2026-12-10"},
+  {p:"庆晏", t:"活动物料（金箔卡片等）方案确定", d:"12/10", date:"2026-12-10"},
+  {p:"庆晏", t:"茶歇、饮品、调酒师", d:"12/15 前", date:"2026-12-15"},
+  {p:"庆晏", t:"小红书账号注册，推进商城和周边上架（预售、精致路线）", d:"宣传前", date:null}
+];
+
+var TIMELINE = [
+  {date:"12/06", wd:"周日", title:"庆晏 MV 脚本完成并发群审核", detail:"脚本发群，团队审核。", d:"2026-12-06"},
+  {date:"12/07–08", wd:"周一–周二", title:"与另外两家机构洽谈合作", detail:"理想时段，需看蜜柑空档。", d:"2026-12-07"},
+  {date:"12/10", wd:"周四", title:"MV 素材、海报、Logo、活动物料全部完成", detail:"每人一份海报；商标定稿并开始宣传；去看小红书参考活动、考察场景布置；10 日后可宣发游轮活动。", d:"2026-12-10"},
+  {date:"12/11–12", wd:"周五–周六", title:"与另外两家机构洽谈合作的死线", detail:"合作谈判最晚到这两天。", d:"2026-12-11"},
+  {date:"12/15", wd:"周二", title:"场地、茶歇、游轮全部确定", detail:"上海小洋房场地、茶歇饮品和调酒师、游轮全部确定，并洽谈酒水、茶歇协议价。", d:"2026-12-15"},
+  {date:"12/19 或 20", wd:"周六 / 周日", title:"上海小洋房第一场活动", detail:"日期待定。", d:"2026-12-19"},
+  {date:"约 12/29–31", wd:"周二 – 周四", title:"游轮跨年场", detail:"与第一场相隔约 10 天。", d:"2026-12-29"}
+];
+
+var STORE_KEY = "event-tasks-done-v1";
+var done = {};
+try { done = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch(e){ done = {}; }
+function saveDone(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(done)); } catch(e){} }
+
+var state = { tab:"all", q:"" };
+
+function daysLeft(dateStr){
+  if(!dateStr) return null;
+  var now = new Date(); now.setHours(0,0,0,0);
+  var d = new Date(dateStr + "T00:00:00");
+  return Math.round((d - now) / 86400000);
+}
+function leftLabel(n){
+  if(n === null) return null;
+  if(n < 0) return { text:"已过 " + (-n) + " 天", cls:"" };
+  if(n === 0) return { text:"就是今天", cls:"soon" };
+  if(n <= 3) return { text:"还有 " + n + " 天", cls:"soon" };
+  if(n <= 7) return { text:"还有 " + n + " 天", cls:"week" };
+  return { text:"还有 " + n + " 天", cls:"" };
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function buildTabs(){
+  var tabs = [
+    {id:"all", label:"全部任务", n:TASKS.length},
+    {id:"timeline", label:"时间节点", n:TIMELINE.length},
+    {id:"紫", label:"紫", n:5},
+    {id:"蜜柑", label:"蜜柑", n:6},
+    {id:"清晏", label:"清晏", n:5},
+    {id:"庆晏", label:"庆晏", n:5}
+  ];
+  document.getElementById("tabs").innerHTML = tabs.map(function(t){
+    return '<button role="tab" data-tab="'+t.id+'" class="'+(state.tab===t.id?"active":"")+'">'
+      + esc(t.label) + ' <span class="n">'+t.n+'</span></button>';
+  }).join("");
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.onclick = function(){ state.tab = b.getAttribute("data-tab"); render(); };
   });
 }
+
+function taskCard(t, i){
+  var n = daysLeft(t.date), lab = leftLabel(n);
+  var badge = lab
+    ? '<span class="badge '+(lab.cls==="soon"?"due-soon":lab.cls==="week"?"due-week":"")+'">⏰ '+esc(t.d)+' · '+esc(lab.text)+'</span>'
+    : '<span class="badge">⏰ '+esc(t.d)+'</span>';
+  var isDone = !!done[i];
+  return '<div class="task'+(isDone?" done":"")+'">'
+    + '<div class="check'+(isDone?" on":"")+'" data-i="'+i+'" title="标记完成">'+(isDone?"✓":"")+'</div>'
+    + '<div class="task-body"><div class="task-text">'+esc(t.t)+'</div>'
+    + '<div class="meta"><span class="badge person" style="background:'+PERSONS[t.p].color+'">'+esc(t.p)+'</span>'+badge+'</div>'
+    + '</div></div>';
+}
+
+function render(){
+  buildTabs();
+  var q = state.q.trim().toLowerCase();
+  var view = document.getElementById("view");
+  var empty = document.getElementById("empty");
+  var count = document.getElementById("count");
+  var html = "", shown = 0, total = 0;
+
+  if(state.tab === "timeline"){
+    var items = TIMELINE.filter(function(it){
+      return !q || (it.date+it.wd+it.title+it.detail).toLowerCase().indexOf(q) !== -1;
+    });
+    total = TIMELINE.length; shown = items.length;
+    html = '<div class="timeline">' + items.map(function(it){
+      var n = daysLeft(it.d), lab = leftLabel(n);
+      var left = lab ? '<span class="left '+lab.cls+'">'+esc(lab.text)+'</span>' : '';
+      return '<div class="tl-item'+(n!==null&&n<=3?" hot":"")+'">'
+        + '<div class="tl-date">'+esc(it.date)+' · '+esc(it.wd)+left+'</div>'
+        + '<div class="tl-title">'+esc(it.title)+'</div>'
+        + '<div class="tl-detail">'+esc(it.detail)+'</div></div>';
+    }).join("") + '</div>';
+    count.innerHTML = "时间节点共 <b>"+total+"</b> 项" + (q ? " · 匹配 <b>"+shown+"</b> 项" : "");
+  } else {
+    var list = TASKS.map(function(t,i){ return {t:t, i:i}; }).filter(function(x){
+      if(state.tab !== "all" && x.t.p !== state.tab) return false;
+      if(q && (x.t.p+x.t.t+x.t.d).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    total = state.tab === "all" ? TASKS.length : TASKS.filter(function(t){return t.p===state.tab;}).length;
+    shown = list.length;
+    var groups = {};
+    list.forEach(function(x){ (groups[x.t.p] = groups[x.t.p] || []).push(x); });
+    html = Object.keys(PERSONS).filter(function(p){ return groups[p]; }).map(function(p){
+      return '<div class="person-group"><div class="person-head">'
+        + '<span class="dot" style="background:'+PERSONS[p].color+'"></span>'
+        + '<h3>'+esc(p)+'</h3><span class="who">'+esc(PERSONS[p].role)+' · '+groups[p].length+' 项</span></div>'
+        + groups[p].map(function(x){ return taskCard(x.t, x.i); }).join("") + '</div>';
+    }).join("");
+    var doneCount = TASKS.filter(function(t,i){ return done[i]; }).length;
+    count.innerHTML = (state.tab==="all" ? "全部任务共 <b>"+total+"</b> 项" : esc(state.tab)+"共 <b>"+total+"</b> 项")
+      + (q ? " · 匹配 <b>"+shown+"</b> 项" : "")
+      + " · 已完成 <b>"+doneCount+"</b> 项";
+  }
+
+  view.innerHTML = html;
+  empty.hidden = shown !== 0;
+  document.querySelectorAll(".check").forEach(function(c){
+    c.onclick = function(){
+      var i = c.getAttribute("data-i");
+      if(done[i]) delete done[i]; else done[i] = 1;
+      saveDone(); render();
+    };
+  });
+}
+
+document.getElementById("q").addEventListener("input", function(e){
+  state.q = e.target.value; render();
+});
+document.getElementById("clear").onclick = function(){
+  var input = document.getElementById("q");
+  input.value = ""; state.q = ""; render(); input.focus();
+};
+render();
 </script>
 </body>
 </html>
