@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="车机锁屏">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <meta name="theme-color" content="#050811">
+    <meta name="description" content="兔可可车机锁屏 · BCOS Cockpit Screen 智能座舱锁屏与纪念日流转屏保">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="🚗 兔可可车机锁屏 · BCOS Cockpit Screen">
+    <meta property="og:description" content="智能座舱锁屏与纪念日流转屏保，常亮防熄屏与防烧屏保护">
+    <meta property="og:image" content="./icon/512.png">
+    <script>
+        if (location.protocol !== 'file:') {
+            const mLink = document.createElement('link');
+            mLink.rel = 'manifest';
+            mLink.href = './manifest-car.json';
+            document.head.appendChild(mLink);
+        }
+    </script>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico">
+    <link rel="apple-touch-icon" href="./icon/512.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./icon/192.png">
+    <title>🚗 兔可可车机锁屏 · BCOS Cockpit Screen</title>
+    <!-- v9.1.0: 内联样式已抽取为 car.css (模块化, 支持热更新) -->
+    <link rel="stylesheet" href="./car.css">
+    <script src="./js/bcos.js"></script>
+    <script src="./js/bcos-pkg.js"></script>
+</head>
+
+    
+<body class="theme-xpeng">
+    <div id="car-root">
+        <!-- Wallpaper Background Layer -->
+        <div class="car-wallpaper-ambient" id="car-wallpaper-ambient"></div>
+        <div class="car-wallpaper-layer" id="car-wallpaper-layer"></div>
+        <div class="car-wallpaper-overlay" id="car-wallpaper-overlay"></div>
+
+        <div class="car-content-layer">
+            <!-- Top Status Bar -->
+            <header class="car-top-bar" id="car-top-bar">
+                <div class="car-brand">
+                    <span class="car-brand-title"><span id="car-brand-avatar" class="car-brand-avatar">🐰</span> <span class="car-brand-text">BCOS COCKPIT</span></span>
+                    <span class="car-badge" id="car-theme-name"><span class="theme-dot"></span>小鹏赛博</span>
+                    <span class="car-badge car-gear-badge" id="car-gear-pill"><span class="badge-icon">🅿️</span> 驻车 P</span>
+                    <span class="car-badge clickable" id="car-top-battery" onclick="openBatteryModal()" data-tooltip="点击设定动力与续航">
+                        <span id="car-top-battery-txt"><span class="badge-icon">🔋</span> 88% · 535 km</span>
+                    </span>
+                    <span class="car-badge" id="car-wakelock-badge"><span class="badge-icon">💡</span> 常亮保持: 开启</span>
+                </div>
+
+                <!-- Clean Dashboard Right Controls -->
+                <div class="car-top-status-right">
+                    <button type="button" class="car-badge clickable car-top-btn" id="car-wp-badge" onclick="openWallpaperModal()" data-tooltip="点击管理壁纸与轮播">
+                        <span id="car-wp-badge-txt"><span class="badge-icon">🖼️</span> 星空原野</span>
+                    </button>
+                    <button type="button" class="car-badge clickable car-top-btn car-mini-trigger" onclick="openMenuModal()" data-tooltip="打开座舱设置导航">
+                        <span class="badge-icon">⚙️</span> <span>导航设置</span>
+                    </button>
+                </div>
+
+                <!-- Optional Top Action Buttons (Hidden by default for genuine cockpit feel) -->
+                <div class="car-top-actions" id="car-top-actions">
+                    <button class="car-icon-btn" onclick="toggleMinimalistMode()" title="切换极简锁屏模式" id="top-minimal-btn">
+                        <span>✨ 极简</span>
+                    </button>
+                    <button class="car-icon-btn" onclick="installCarPWA()" title="安装为独立 PWA 应用" id="top-install-btn">
+                        <span>📥 安装</span>
+                    </button>
+                    <button class="car-icon-btn" onclick="cycleTheme()" title="切换车机氛围主题">
+                        <span>🎨 主题</span>
+                    </button>
+                    <button class="car-icon-btn" onclick="toggleFullscreen()" title="切换全屏">
+                        <span id="car-fs-icon">⛶ 全屏</span>
+                    </button>
+                    <button class="car-icon-btn" onclick="openWallpaperModal()" title="壁纸管理">
+                        <span>🖼️ 壁纸</span>
+                    </button>
+                    <button class="car-icon-btn" onclick="openBatteryModal()" title="电量续航设定">
+                        <span>⚡ 续航</span>
+                    </button>
+                    <button class="car-icon-btn" onclick="openMenuModal()" title="系统选项">
+                        <span>⚙️ 导航</span>
+                    </button>
+                    <button class="car-icon-btn" onclick="unlockScreen()" title="解锁退出" style="border-color:rgba(255,80,80,.4);color:#ff8080;">
+                        <span>✕ 解锁</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Display Grid -->
+            <main class="car-main-grid">
+                <!-- Left: Big Digital Clock & Hero Anniversary -->
+                <div class="car-hero-col">
+                    <div class="car-clock-box" ondblclick="toggleMinimalistMode()" title="双击切换极简/标准锁屏模式" style="cursor:pointer;">
+                        <div class="car-digital-clock" id="car-clock">--:--:--</div>
+                        <div class="car-digital-date">
+                            <span id="car-date">----年--月--日 星期-</span>
+                            <span>·</span>
+                            <span id="car-lunar">农历计算中</span>
+                        </div>
+                    </div>
+
+                    <!-- Grand Anniversary Hero Card (Split Dual-Zone Layout) -->
+                    <div class="car-hero-card">
+                        <div class="car-hero-content-split">
+                            <div class="car-hero-main-col">
+                                <div class="car-hero-title">
+                                    <div class="car-hero-title-main">
+                                        <span class="car-hero-beacon"></span>
+                                        <span>兔可可相伴虚拟纪元</span>
+                                    </div>
+                                    <span class="car-hero-badge-tag">SINCE 2024.03.12</span>
+                                </div>
+                                <div class="car-hero-days-wrap">
+                                    <span class="car-hero-days" id="car-days">0</span>
+                                    <span class="car-hero-unit">DAYS</span>
+                                </div>
+                                <div class="car-hero-time-row">
+                                    <span class="car-hero-time-tag">累计航程</span>
+                                    <div class="car-hero-time" id="car-time">00时 00分 00秒 <span class="car-ms-frac">.0</span></div>
+                                </div>
+
+                                <!-- Milestone Progress Card -->
+                                <div class="car-hero-progress-box">
+                                    <div class="car-progress-header">
+                                        <span class="car-progress-label" id="car-next-label">🎯 下一个里程碑: 计算中...</span>
+                                        <span class="car-progress-countdown" id="car-next-countdown">--</span>
+                                    </div>
+                                    <div class="car-progress-bar-bg">
+                                        <div class="car-progress-bar-fill" id="car-progress-fill" style="width: 0%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: High-tech HUD Circular Gauge Ring & Companion Vitals -->
+                            <div class="car-hero-gauge-col">
+                                <div class="car-gauge-ring-wrap" data-tooltip="里程碑阶段达成率">
+                                    <svg class="car-gauge-svg" viewBox="0 0 100 100">
+                                        <circle class="car-gauge-track" cx="50" cy="50" r="40" stroke-width="5.5" fill="none"></circle>
+                                        <circle class="car-gauge-bar" id="car-gauge-ring" cx="50" cy="50" r="40" stroke-width="5.5" fill="none" stroke-dasharray="251.33" stroke-dashoffset="251.33"></circle>
+                                    </svg>
+                                    <div class="car-gauge-content">
+                                        <div class="car-gauge-pct" id="car-gauge-pct">0%</div>
+                                        <div class="car-gauge-sub">达成率</div>
+                                    </div>
+                                </div>
+                                <div class="car-hero-vitals">
+                                    <div class="car-vital-chip" title="伴舱心动节律">
+                                        <span class="vital-label">PULSE</span>
+                                        <span class="vital-val" id="car-vital-pulse">72 <small>BPM</small></span>
+                                    </div>
+                                    <div class="car-vital-chip" title="实时伴行状态">
+                                        <span class="vital-label">STATUS</span>
+                                        <span class="vital-val" style="color:var(--car-accent);"><span class="car-heart-pulse">❤️</span> 伴行中</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Cockpit Status & Milestones -->
+                <div class="car-side-col">
+                    <!-- Companion Quote Card -->
+                    <div class="car-widget-card car-companion-box" onclick="nextQuote()" title="点击切换兔可可寄语">
+                        <div class="car-rabbit-avatar" id="car-companion-avatar">🐰</div>
+                        <div class="car-companion-body">
+                            <div class="car-companion-header">
+                                <span class="car-companion-title"><span id="car-companion-title-icon">🐰</span> 兔可可座舱伴侣</span>
+                                <span class="car-companion-action-pill">点击切换寄语 💬</span>
+                            </div>
+                            <div class="car-quote-text" id="car-quote">"道路千万条，安全第一条，兔兔与你一路同行~"</div>
+                        </div>
+                    </div>
+
+                    <!-- EV Vehicle Telemetry & Battery Range Card -->
+                    <div class="car-widget-card" title="车辆动力与能耗状态">
+                        <div class="car-widget-header">
+                            <span class="title">⚡ 车辆动力与能耗状态</span>
+                            <div class="car-eq-container" title="座舱氛围律动">
+                                <div class="car-eq-bar"></div>
+                                <div class="car-eq-bar"></div>
+                                <div class="car-eq-bar"></div>
+                                <div class="car-eq-bar"></div>
+                                <div class="car-eq-bar"></div>
+                                <div class="car-eq-bar"></div>
+                            </div>
+                        </div>
+
+                        <!-- Big Battery & Range Display -->
+                        <div class="car-battery-hero" onclick="openBatteryModal()" title="点击手动修改电量和续航">
+                            <div class="car-battery-left">
+                                <div class="car-battery-icon-wrap">
+                                    <div class="car-battery-outline">
+                                        <div class="car-battery-fill" id="car-battery-fill" style="width: 88%;"></div>
+                                    </div>
+                                    <div class="car-battery-nipple"></div>
+                                </div>
+                                <div>
+                                    <div class="car-battery-soc-val"><span id="car-soc-num">88</span><span class="unit">%</span></div>
+                                    <div style="font-size:.65rem;color:var(--car-text-dim);">剩余电量 (SoC)</div>
+                                </div>
+                            </div>
+                            <div class="car-battery-right">
+                                <div class="car-battery-range-val"><span id="car-range-num">535</span><span class="unit">km</span></div>
+                                <div style="font-size:.65rem;color:var(--car-text-dim);" id="car-range-type-label">WLTP 预估续航</div>
+                            </div>
+                        </div>
+
+                        <div class="car-diag-grid">
+                            <div class="car-diag-item clickable" onclick="quickCycleDriveMode()" title="点击快速切换驾驶模式">
+                                <div class="car-diag-label">DRIVE MODE ⚡</div>
+                                <div class="car-diag-val" id="car-drive-mode">🌱 标准节能</div>
+                            </div>
+                            <div class="car-diag-item clickable" onclick="openWallpaperModal()" title="点击管理壁纸与轮播">
+                                <div class="car-diag-label">WALLPAPER 🖼️</div>
+                                <div class="car-diag-val" id="car-wp-status">🌌 星空原野</div>
+                            </div>
+                            <div class="car-diag-item clickable" onclick="quickAdjustCabinTemp()" title="点击调节座舱空调温度">
+                                <div class="car-diag-label">CABIN TEMP ❄️</div>
+                                <div class="car-diag-val" id="car-temp-status">🌤️ 22°C / 舒适</div>
+                            </div>
+                            <div class="car-diag-item clickable" onclick="openMenuModal()" data-tooltip="打开中控设置导航">
+                                <div class="car-diag-label">CORE SYSTEM 💻</div>
+                                <div class="car-diag-val" id="car-sys-ver">bcos v7.8.6.9482</div><script>if(window.BCOS_VERSION)document.getElementById('car-sys-ver').textContent='bcos '+window.BCOS_VERSION;</script>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Milestones Scroller -->
+                    <div class="car-widget-card car-milestone-card">
+                        <div class="car-widget-header">
+                            <span class="title">🎯 历程纪念日里程碑</span>
+                            <span style="font-size:.7rem;color:var(--car-accent2);cursor:pointer;" onclick="openAddAnniversaryModal()">➕ 自定义</span>
+                        </div>
+                        <div class="car-milestone-scroller" id="car-ms-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Bottom Unlock Slider Track -->
+            <footer class="car-bottom-bar" id="car-bottom-bar">
+                <div class="car-slider-track" id="car-track">
+                    <div class="car-slider-fill" id="car-slider-fill"></div>
+                    <div class="car-slider-text">
+                        <span class="slider-arrow">›››</span>
+                        <span class="slider-hint-text">滑动滑块解锁退出锁屏</span>
+                        <span class="slider-arrow">›››</span>
+                    </div>
+                    <div class="car-slider-thumb" id="car-thumb">🐰</div>
+                </div>
+            </footer>
+        </div>
+
+    <!-- Navigation / Unlock Modal -->
+    <div class="car-modal-overlay" id="car-menu-modal" onclick="closeModalOnBg(event)">
+        <div class="car-modal">
+            <div class="car-modal-title">
+                <span>🚗 车机锁屏导航中心</span>
+                <button type="button" class="car-modal-close" onclick="closeMenuModal()" title="关闭窗口" aria-label="关闭窗口">✕</button>
+            </div>
+            <p style="font-size:.8rem;color:#94a3b8;line-height:1.5;">兔可可专属车机锁屏已暂停，请选择下一步操作：</p>
+            
+            <div class="car-modal-grid">
+                <button type="button" class="car-modal-btn" onclick="toggleMinimalistMode(); closeMenuModal();" style="border-color:var(--car-accent);background:rgba(0,234,255,0.08);">
+                    <span class="icon">✨</span>
+                    <span style="color:var(--car-accent);font-weight:700;">切换极简时钟模式</span>
+                </button>
+                <a class="car-modal-btn" href="./index.html?bcos=desktop" onclick="if(window.closeBcosCarLockscreen){closeBcosCarLockscreen();return false;}">
+                    <span class="icon">🖥️</span>
+                    <span>bcos 桌面系统</span>
+                </a>
+                <a class="car-modal-btn" href="./index.html?bcos=terminal">
+                    <span class="icon">⌨️</span>
+                    <span>bcos 终端控制</span>
+                </a>
+                <a class="car-modal-btn" href="./index.html">
+                    <span class="icon">🏰</span>
+                    <span>兔可可王国主页</span>
+                </a>
+                <button type="button" class="car-modal-btn" onclick="openBatteryModal()" style="border-color:var(--car-accent);background:rgba(0,234,255,0.08);">
+                    <span class="icon">⚡</span>
+                    <span style="color:var(--car-accent);font-weight:700;">修改续航与电量 (WLTP/实估)</span>
+                </button>
+                <button type="button" class="car-modal-btn" onclick="openWallpaperModal()">
+                    <span class="icon">🖼️</span>
+                    <span>座舱壁纸与轮播</span>
+                </button>
+                <button type="button" class="car-modal-btn" onclick="openAddAnniversaryModal()">
+                    <span class="icon">💖</span>
+                    <span>添加自定义纪念日</span>
+                </button>
+            </div>
+
+            <!-- Toggles & Quick Actions -->
+            <div style="margin-bottom:1rem;display:flex;flex-direction:column;gap:.6rem;">
+                <div class="car-setting-item">
+                    <span class="car-setting-label"><span>✨</span> 极简全屏锁屏模式 (纯净时间壁纸)</span>
+                    <button type="button" class="car-icon-btn" id="toggle-minimal-btn" onclick="toggleMinimalistMode()">已关闭 (点击开启)</button>
+                </div>
+                <div class="car-setting-item">
+                    <span class="car-setting-label"><span>🖥️</span> 屏幕形态自适应 (支持MINI圆形/超宽屏)</span>
+                    <select id="car-screen-geometry-select" onchange="setScreenGeometry(this.value)" class="car-select-sm">
+                        <option value="auto">🤖 智能自动识别</option>
+                        <option value="circular">⚪ MINI 圆形 OLED 屏 (1:1)</option>
+                        <option value="ultrawide">📏 贯穿带状超宽屏 (21:9+)</option>
+                        <option value="standard">💻 标准中控横屏 (16:9)</option>
+                        <option value="portrait">📱 垂直中控竖屏 (9:16)</option>
+                    </select>
+                </div>
+                <div class="car-setting-item">
+                    <span class="car-setting-label"><span>📐</span> 壁纸缩放自适应 (适配不同壁纸)</span>
+                    <select id="car-wp-fit-quick-select" onchange="setWallpaperFit(this.value)" class="car-select-sm">
+                        <option value="fill">Fill Screen (充满屏幕)</option>
+                        <option value="fit">Fit to Screen (适应屏幕)</option>
+                        <option value="stretch">Stretch to Fill Screen (拉伸充满)</option>
+                        <option value="center">Center (居中)</option>
+                        <option value="tile">Tile (平铺)</option>
+                    </select>
+                </div>
+                <div class="car-setting-item">
+                    <span class="car-setting-label"><span>📥</span> 安装车机为独立应用 (PWA)</span>
+                    <button type="button" class="car-icon-btn" onclick="installCarPWA()">安装应用</button>
+                </div>
+                <div class="car-setting-item">
+                    <span class="car-setting-label"><span>🎨</span> 切换座舱氛围主题</span>
+                    <button type="button" class="car-icon-btn" onclick="cycleTheme()">切换主题</button>
+                </div>
+                <div class="car-setting-item">
+                    <span class="car-setting-label"><span>🐰</span> 头像风格 (Emoji / 照片)</span>
+                    <button type="button" class="car-icon-btn" id="toggle-avatar-btn" onclick="toggleLockscreenAvatar()">🐰 Emoji模式</button>
+                </div>
+                <div class="car-setting-item">
+                    <span class="car-setting-label"><span>⛶</span> 切换浏览器全屏</span>
+                    <button type="button" class="car-icon-btn" onclick="toggleFullscreen()">切换全屏</button>
+                </div>
+                <div class="car-setting-item">
+                    <span class="car-setting-label"><span>👁️</span> 顶部操作按钮 (常驻显示)</span>
+                    <button type="button" class="car-icon-btn" id="toggle-top-btn" onclick="toggleTopActions()">已隐藏 (点击显示)</button>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:.5rem;">
+                <button class="car-icon-btn" onclick="closeMenuModal();acquireWakeLock();" style="background:var(--car-accent);color:#000;font-weight:bold;">
+                    🔒 继续保持锁屏
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Battery & Range Manual Setup Modal -->
+    <div class="car-modal-overlay" id="car-battery-modal" onclick="closeModalOnBg(event)">
+        <div class="car-modal">
+            <div class="car-modal-title">
+                <span>⚡ 车辆动力与能耗设置</span>
+                <button type="button" class="car-modal-close" onclick="closeBatteryModal()" title="关闭窗口" aria-label="关闭窗口">✕</button>
+            </div>
+            <p style="font-size:.8rem;color:#94a3b8;line-height:1.5;">可手动输入你当前车辆的真实电量和剩余里程，支持选择 WLTP 或 实估 标准：</p>
+
+            <div style="margin:1rem 0;display:flex;flex-direction:column;gap:.9rem;">
+                <!-- Battery SoC Input -->
+                <div class="car-input-group">
+                    <div class="car-input-label">
+                        <span>🔋 剩余电量百分比 (%)</span>
+                        <span id="battery-slider-val" style="color:var(--car-accent);font-weight:700;">88%</span>
+                    </div>
+                    <div style="display:flex;gap:.5rem;align-items:center;">
+                        <input type="number" id="input-car-soc" min="0" max="100" value="88" class="car-input-control" style="width:100px;" oninput="syncBatterySlider(this.value)">
+                        <input type="range" id="slider-car-soc" min="0" max="100" value="88" style="flex:1;accent-color:var(--car-accent);" oninput="syncBatteryInput(this.value)">
+                    </div>
+                    <div class="car-tag-row">
+                        <span class="car-quick-tag" onclick="quickSetSoc(100)">⚡ 100% 满电</span>
+                        <span class="car-quick-tag" onclick="quickSetSoc(90)">90%</span>
+                        <span class="car-quick-tag" onclick="quickSetSoc(80)">80%</span>
+                        <span class="car-quick-tag" onclick="quickSetSoc(50)">50%</span>
+                        <span class="car-quick-tag" onclick="quickSetSoc(20)">20% 告警</span>
+                    </div>
+                </div>
+
+                <!-- Range Standard Selector (Only WLTP and 实估) -->
+                <div class="car-input-group">
+                    <label class="car-input-label">续航里程预估标准</label>
+                    <div class="car-option-selector" style="grid-template-columns: repeat(2, 1fr);" role="radiogroup">
+                        <button type="button" class="car-option-btn range-type-btn" id="range-type-wltp" onclick="selectRangeStandard('WLTP')">
+                            <span class="opt-icon">⚡</span>
+                            <span class="opt-title">WLTP 标准工况</span>
+                            <span class="opt-desc">国家标准测试工况</span>
+                        </button>
+                        <button type="button" class="car-option-btn range-type-btn" id="range-type-est" onclick="selectRangeStandard('实估')">
+                            <span class="opt-icon">🎯</span>
+                            <span class="opt-title">动态实估里程</span>
+                            <span class="opt-desc">路况能耗算法预测</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Range Input -->
+                <div class="car-input-group">
+                    <div class="car-input-label">
+                        <span>🛣️ 预估剩余续航里程 (km)</span>
+                        <span id="range-display-preview" style="color:var(--car-accent2);font-weight:700;">535 km (WLTP)</span>
+                    </div>
+                    <input type="number" id="input-car-range" min="0" max="1500" value="535" class="car-input-control" oninput="updateRangePreview(this.value)">
+                    <div class="car-tag-row">
+                        <span class="car-quick-tag" onclick="stepRange(-50)">-50 km</span>
+                        <span class="car-quick-tag" onclick="stepRange(-10)">-10 km</span>
+                        <span class="car-quick-tag" onclick="stepRange(10)">+10 km</span>
+                        <span class="car-quick-tag" onclick="stepRange(50)">+50 km</span>
+                        <span class="car-quick-tag" onclick="quickSetRange(480)">480 km</span>
+                        <span class="car-quick-tag" onclick="quickSetRange(550)">550 km</span>
+                        <span class="car-quick-tag" onclick="quickSetRange(600)">600 km</span>
+                    </div>
+                </div>
+
+                <!-- Drive Mode & Temperature -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+                    <div class="car-input-group">
+                        <label class="car-input-label">驾驶动力模式</label>
+                        <select id="select-car-mode" class="car-input-control">
+                            <option value="🌱 标准节能">🌱 标准节能</option>
+                            <option value="🌿 极致节能 (ECO+)">🌿 极致节能 (ECO+)</option>
+                            <option value="🛋️ 舒适巡航 (COMFORT)">🛋️ 舒适巡航 (COMFORT)</option>
+                            <option value="🏎️ 狂暴运动 (SPORT)">🏎️ 狂暴运动 (SPORT)</option>
+                        </select>
+                    </div>
+                    <div class="car-input-group">
+                        <label class="car-input-label">空调/车外温度 (°C)</label>
+                        <input type="number" id="input-car-temp" value="22" min="-30" max="55" class="car-input-control">
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:.6rem;">
+                <button class="car-icon-btn" onclick="closeBatteryModal()">取消</button>
+                <button class="car-icon-btn" onclick="saveBatteryModalData()" style="background:var(--car-accent);color:#000;font-weight:bold;">保存车况设定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wallpaper Management Modal -->
+    <div class="car-modal-overlay" id="car-wallpaper-modal" onclick="closeModalOnBg(event)">
+        <div class="car-modal" style="max-width:620px;">
+            <div class="car-modal-title">
+                <span>🖼️ 座舱壁纸与轮播设定</span>
+                <button type="button" class="car-modal-close" onclick="closeWallpaperModal()" title="关闭窗口" aria-label="关闭窗口">✕</button>
+            </div>
+            <p style="font-size:.8rem;color:#94a3b8;line-height:1.5;">支持加载文件夹里的所有壁纸（包含后续上传新增的图片），自由选择轮播或固定展示：</p>
+
+            <div style="margin:1rem 0;display:flex;flex-direction:column;gap:.9rem;">
+                <!-- Wallpaper Mode -->
+                <div class="car-input-group">
+                    <label class="car-input-label">壁纸工作模式</label>
+                    <div class="car-option-selector" role="radiogroup">
+                        <button type="button" class="car-option-btn wp-mode-btn" id="wp-mode-slideshow" onclick="setWallpaperMode('slideshow')">
+                            <span class="opt-icon">📁</span>
+                            <span class="opt-title">自动轮播</span>
+                            <span class="opt-desc">壁纸库循环切换</span>
+                        </button>
+                        <button type="button" class="car-option-btn wp-mode-btn" id="wp-mode-single" onclick="setWallpaperMode('single')">
+                            <span class="opt-icon">🖼️</span>
+                            <span class="opt-title">固定壁纸</span>
+                            <span class="opt-desc">精选单张展示</span>
+                        </button>
+                        <button type="button" class="car-option-btn wp-mode-btn" id="wp-mode-theme" onclick="setWallpaperMode('theme')">
+                            <span class="opt-icon">🎨</span>
+                            <span class="opt-title">纯净色彩</span>
+                            <span class="opt-desc">极简座舱氛围底色</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gallery Grid -->
+                <div class="car-input-group">
+                    <div class="car-input-label">
+                        <span>可选用壁纸列表 (<span id="wp-count">3</span> 张)</span>
+                        <span style="font-size:.7rem;color:var(--car-accent);cursor:pointer;" onclick="fetchWallpaperManifest(true)">🔄 刷新检测文件夹</span>
+                    </div>
+                    <div class="car-wp-grid" id="car-wp-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Wallpaper Fit / Scaling Mode (macOS Style Popover) -->
+                <div class="car-input-group">
+                    <label class="car-input-label">壁纸缩放自适应 (适配不同比例与尺寸图片)</label>
+                    <div class="car-wp-fit-dropdown-wrap" id="wp-fit-dropdown-wrap">
+                        <button type="button" class="car-wp-fit-trigger-btn" id="wp-fit-trigger-btn" onclick="toggleWpFitDropdown(event)" aria-haspopup="true" aria-expanded="false">
+                            <span class="wp-fit-trigger-icon">📐</span>
+                            <span class="wp-fit-trigger-title" id="wp-fit-trigger-title">Fill Screen</span>
+                            <span class="wp-fit-trigger-sub" id="wp-fit-trigger-sub">充满屏幕 (默认)</span>
+                            <span class="wp-fit-trigger-arrow">▾</span>
+                        </button>
+                        <div class="car-wp-fit-popover" id="wp-fit-popover">
+                            <div class="car-wp-fit-opt active" data-fit="smart" onclick="selectWallpaperFit('smart')">
+                                <span class="opt-check">✓</span>
+                                <span class="opt-name">Smart Fit</span>
+                                <span class="opt-hint">智能自适应</span>
+                            </div>
+                            <div class="car-wp-fit-opt active" data-fit="fill" onclick="selectWallpaperFit('fill')">
+                                <span class="opt-check">✓</span>
+                                <span class="opt-name">Fill Screen</span>
+                                <span class="opt-hint">充满屏幕</span>
+                            </div>
+                            <div class="car-wp-fit-opt" data-fit="fit" onclick="selectWallpaperFit('fit')">
+                                <span class="opt-check"></span>
+                                <span class="opt-name">Fit to Screen</span>
+                                <span class="opt-hint">适应屏幕</span>
+                            </div>
+                            <div class="car-wp-fit-opt" data-fit="stretch" onclick="selectWallpaperFit('stretch')">
+                                <span class="opt-check"></span>
+                                <span class="opt-name">Stretch to Fill Screen</span>
+                                <span class="opt-hint">拉伸充满屏幕</span>
+                            </div>
+                            <div class="car-wp-fit-opt" data-fit="center" onclick="selectWallpaperFit('center')">
+                                <span class="opt-check"></span>
+                                <span class="opt-name">Center</span>
+                                <span class="opt-hint">居中</span>
+                            </div>
+                            <div class="car-wp-fit-opt" data-fit="tile" onclick="selectWallpaperFit('tile')">
+                                <span class="opt-check"></span>
+                                <span class="opt-name">Tile</span>
+                                <span class="opt-hint">平铺</span>
+                            </div>
+                        </div>
+                        <select id="select-wp-fit" style="display:none;" onchange="setWallpaperFit(this.value)">
+                            <option value="smart">Smart Fit</option>
+                            <option value="fill">Fill Screen</option>
+                            <option value="fit">Fit to Screen</option>
+                            <option value="stretch">Stretch to Fill Screen</option>
+                            <option value="center">Center</option>
+                            <option value="tile">Tile</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Sliders: Dimmer & Blur -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+                    <div class="car-input-group">
+                        <div class="car-input-label">
+                            <span>遮罩暗化浓度: <span id="wp-dim-val">45%</span></span>
+                        </div>
+                        <input type="range" id="slider-wp-dim" min="0" max="85" value="45" style="accent-color:var(--car-accent);" oninput="updateWallpaperDim(this.value)">
+                    </div>
+                    <div class="car-input-group">
+                        <div class="car-input-label">
+                            <span>背景轻微虚化: <span id="wp-blur-val">1px</span></span>
+                        </div>
+                        <input type="range" id="slider-wp-blur" min="0" max="15" value="1" style="accent-color:var(--car-accent);" oninput="updateWallpaperBlur(this.value)">
+                    </div>
+                </div>
+
+                <!-- Slideshow interval & custom import -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-items:center;">
+                    <div class="car-input-group">
+                        <label class="car-input-label">轮播切换间隔</label>
+                        <select id="select-wp-interval" class="car-input-control" onchange="changeWallpaperInterval(this.value)">
+                            <option value="1">每 1 分钟切换</option>
+                            <option value="3">每 3 分钟切换</option>
+                            <option value="5" selected>每 5 分钟切换 (推荐)</option>
+                            <option value="15">每 15 分钟切换</option>
+                            <option value="30">每 30 分钟切换</option>
+                        </select>
+                    </div>
+                    <div class="car-input-group">
+                        <label class="car-input-label">添加本地或在线图片</label>
+                        <div style="display:flex;gap:.4rem;">
+                            <div style="position:relative;flex:1;display:flex;">
+                                <label for="file-upload-wp" class="car-icon-btn" style="width:100%;justify-content:center;cursor:pointer;display:inline-flex;align-items:center;margin:0;">
+                                    📤 上传图片
+                                    <input type="file" id="file-upload-wp" accept="image/jpeg,image/png,image/webp,image/*" style="display:none;" onchange="handleWallpaperUpload(event)">
+                                </label>
+                            </div>
+                            <button type="button" class="car-icon-btn" onclick="promptAddWallpaperUrl()" title="输入在线图片 URL">🔗 链接</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="display:flex;gap:.4rem;">
+                    <button class="car-icon-btn" onclick="prevWallpaper(true)">⏮️ 上一张</button>
+                    <button class="car-icon-btn" onclick="nextWallpaper(true)">下一张 ⏭️</button>
+                </div>
+                <button class="car-icon-btn" onclick="closeWallpaperModal()" style="background:var(--car-accent);color:#000;font-weight:bold;">完成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Anniversary Modal -->
+    <div class="car-modal-overlay" id="car-add-modal" onclick="closeModalOnBg(event)">
+        <div class="car-modal">
+            <div class="car-modal-title">
+                <span>💖 添加新纪念日</span>
+                <button type="button" class="car-modal-close" onclick="closeAddAnniversaryModal()" title="关闭窗口" aria-label="关闭窗口">✕</button>
+            </div>
+            <div style="margin:1rem 0;display:flex;flex-direction:column;gap:.8rem;">
+                <div class="car-input-group">
+                    <label class="car-input-label">纪念日名称</label>
+                    <input type="text" id="add-anni-name" placeholder="例如：提车纪念日、兔兔生日" class="car-input-control">
+                </div>
+                <div class="car-input-group">
+                    <label class="car-input-label">日期 (YYYY-MM-DD)</label>
+                    <input type="date" id="add-anni-date" class="car-input-control">
+                </div>
+                <div class="car-input-group">
+                    <label class="car-input-label">图标 Emoji</label>
+                    <input type="text" id="add-anni-icon" value="🚗" class="car-input-control">
+                </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:.5rem;">
+                <button class="car-icon-btn" onclick="closeAddAnniversaryModal()">取消</button>
+                <button class="car-icon-btn" onclick="saveNewAnniversary()" style="background:var(--car-accent);color:#000;font-weight:bold;">保存纪念日</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="car-toast" id="car-toast"></div>
+    </div>
+
+    <!-- v9.1.0: 内联脚本已抽取为 car-app-a/b.js (注册表 carLoadOrder 动态加载, 支持热更新) -->
+    <canvas id="car-keepalive-canvas" width="1" height="1" style="display:none;position:fixed;pointer-events:none;"></canvas>
+
+    <!-- macOS Style Floating Wallpaper Fit Menu -->
+    <div id="car-wp-fit-floating-menu" class="car-wp-fit-popover car-wp-fit-floating" style="display:none;">
+        <div class="car-wp-fit-opt active" data-fit="smart" onclick="selectWallpaperFit('smart');closeWpFitFloatingMenu();">
+            <span class="opt-check">✓</span>
+            <span class="opt-name">Smart Fit</span>
+            <span class="opt-hint">智能自适应</span>
+        </div>
+        <div class="car-wp-fit-opt active" data-fit="fill" onclick="selectWallpaperFit('fill');closeWpFitFloatingMenu();">
+            <span class="opt-check">✓</span>
+            <span class="opt-name">Fill Screen</span>
+            <span class="opt-hint">充满屏幕</span>
+        </div>
+        <div class="car-wp-fit-opt" data-fit="fit" onclick="selectWallpaperFit('fit');closeWpFitFloatingMenu();">
+            <span class="opt-check"></span>
+            <span class="opt-name">Fit to Screen</span>
+            <span class="opt-hint">适应屏幕</span>
+        </div>
+        <div class="car-wp-fit-opt" data-fit="stretch" onclick="selectWallpaperFit('stretch');closeWpFitFloatingMenu();">
+            <span class="opt-check"></span>
+            <span class="opt-name">Stretch to Fill Screen</span>
+            <span class="opt-hint">拉伸充满屏幕</span>
+        </div>
+        <div class="car-wp-fit-opt" data-fit="center" onclick="selectWallpaperFit('center');closeWpFitFloatingMenu();">
+            <span class="opt-check"></span>
+            <span class="opt-name">Center</span>
+            <span class="opt-hint">居中</span>
+        </div>
+        <div class="car-wp-fit-opt" data-fit="tile" onclick="selectWallpaperFit('tile');closeWpFitFloatingMenu();">
+            <span class="opt-check"></span>
+            <span class="opt-name">Tile</span>
+            <span class="opt-hint">平铺</span>
+        </div>
+    </div>
+    <script src="./js/bcos-bootstrap.js"></script>
+</body>
+</html>

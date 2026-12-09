@@ -2,13 +2,16 @@
  * service-worker.js — v10「魔塔档案馆」重构版
  * 职责变更：
  *   · 旧版：预缓存整个 bcos 站点（100+ 资产）
- *   · 新版：仅缓存 car.html（车机锁屏）依赖闭包；新站（魔塔 RPG）路径
+ *   · 新版：仅缓存车机锁屏（index.html / car.html）依赖闭包；新站（魔塔 RPG）路径
  *           全部 passthrough —— 不拦截、不缓存，保证游戏资产永远最新。
+ *   · 2026-12-09：car.html 已改名为 index.html（车机锁屏即首页），故 '/' 与
+ *           '/index.html' 不再视为新站资产，走车机缓存逻辑；CAR_CORE_ASSETS
+ *           同时预缓存 index.html 与 car.html（后者为前者的副本）。
  *   · 保留 OVERRIDE 热更新机制（car 模块 override）与 push 通知。
  * ========================================================================= */
 'use strict';
 
-const VER = 'v10.0.0.rpg1';
+const VER = 'v9.1.2.9702';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
@@ -16,6 +19,7 @@ const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（
 /* car.html 依赖闭包（仅此列表预缓存） */
 const CAR_CORE_ASSETS = [
   './',
+  './index.html',
   './car.html',
   './car.css',
   './modules.json',
@@ -48,8 +52,7 @@ const CAR_RUNTIME_PREFIXES = [
 /* ---- 新站（魔塔 RPG）资产：一律直通，绝不缓存 ---- */
 function isNewSiteAsset(url) {
   const p = url.pathname;
-  return p === '/' || p === '/index.html' ||
-    p.startsWith('/css/') ||
+  return p.startsWith('/css/') ||
     p.startsWith('/data/') ||
     p.startsWith('/tools/') ||
     /\/js\/(engine|story|ai)\.js$/.test(p);
@@ -105,7 +108,7 @@ self.addEventListener('fetch', event => {
         return net;
       } catch (e) {
         const cache = await caches.open(CACHE_NAME);
-        return (await cache.match('./car.html')) || (await cache.match('./')) || Response.error();
+        return (await cache.match('./index.html')) || (await cache.match('./car.html')) || (await cache.match('./')) || Response.error();
       }
     }
 
