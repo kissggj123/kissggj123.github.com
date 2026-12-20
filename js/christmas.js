@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.7.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.7.1 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -299,12 +299,15 @@ function buildScene() {
     c.fillStyle = gnd; c.fillRect(0, horizon, W, H - horizon);
     c.fillStyle = 'rgba(255,255,255,0.35)';
     c.beginPath(); c.ellipse(W * 0.5, horizon + (H - horizon) * 0.35, W * 0.55, (H - horizon) * 0.4, 0, 0, 6.29); c.fill();
-    for (i = 0; i < 34; i++) {
-        x = (i / 34) * W + Math.cos(i * 51.3) * 18;
-        pine(c, x, H * 0.995, H * (0.14 + 0.09 * Math.abs(Math.cos(i * 9.1))), '#0b1e33');
+    for (i = 0; i < 16; i++) {
+        var side = i < 8 ? i / 8 : (i - 8) / 8;
+        x = i < 8 ? side * W * 0.16 : W - side * W * 0.16;
+        pine(c, x, H * 0.998, H * (0.07 + 0.05 * Math.abs(Math.cos(i * 9.1))), '#0e2438');
     }
     // 小木屋 (暖窗 + 烟囱 + 积雪屋顶), 左下
-    var cw = Math.min(W, H) * 0.17, ch = cw * 0.62, cx0 = W * 0.055, cy0 = horizon + (H - horizon) * 0.18;
+    var cw = Math.min(W, H) * 0.16, ch = cw * 0.62, cx0 = W * 0.045, cy0 = horizon - ch * 0.28;
+    c.fillStyle = 'rgba(70,110,160,0.35)';
+    c.beginPath(); c.ellipse(cx0 + cw / 2, cy0 + ch + 4, cw * 0.62, ch * 0.14, 0, 0, 6.29); c.fill();
     c.fillStyle = '#4a2f22'; c.fillRect(cx0, cy0, cw, ch);
     c.fillStyle = '#5d3a28';
     for (i = 1; i < 4; i++) c.fillRect(cx0, cy0 + ch * i / 4, cw, 2);
@@ -426,6 +429,9 @@ function drawTree(now) {
     gs.forEach(function (q) {
         var w = q.gf.s * 2 * g.size * q.s, h = w * 0.72;
         var x = q.x - w / 2, y = q.y - h;
+        bctx.globalAlpha = 0.28;
+        bctx.fillStyle = '#466e9e';
+        bctx.beginPath(); bctx.ellipse(q.x, q.y + 3, w * 0.58, h * 0.16, 0, 0, 6.29); bctx.fill();
         bctx.globalAlpha = 0.55 + 0.45 * Math.max(0, Math.min(1, (1.1 - q.z) / 2.2));
         bctx.fillStyle = q.gf.color;
         bctx.beginPath();
@@ -1106,7 +1112,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.7.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '1.7.1', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
