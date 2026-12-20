@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.4.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.5.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -84,7 +84,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 /* ---------- 状态 ---------- */
 var root = null, bg = null, fx = null, bctx = null, fctx = null;
-var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null;
+var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null, fsBtn = null;
 var on = false, pure = false, autoPlay = false;
 var W = 0, H = 0, DPR = 1;
 var rotY = 0.6, rotVel = 0, tiltX = 0.30, zoom = 1, zoomTarget = 1;
@@ -672,6 +672,29 @@ function ensureFullLoad() {
         setPure(true, false);
     });
 }
+/* ---------- 全屏 ---------- */
+function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function syncFsBtn() {
+    if (fsBtn) fsBtn.textContent = isFullscreen() ? '⛶ 退出全屏' : '⛶ 全屏';
+}
+function toggleFullscreen() {
+    if (isFullscreen()) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
+    }
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) {
+        showHint('⚠️ 此浏览器不支持全屏, 可添加到主屏幕后全屏打开');
+        return;
+    }
+    var r = req.call(el);
+    if (r && r.catch) r.catch(function () {
+        showHint('⚠️ 全屏被浏览器拒绝, 再点一次试试');
+    });
+}
 function setPure(v, save) {
     pure = v;
     root.classList.toggle('car-xmas-pure', v);
@@ -821,6 +844,12 @@ function init() {
     autoBtn.type = 'button'; autoBtn.className = 'xmas-chip';
     autoBtn.textContent = '🎹 自动演奏';
     autoBtn.addEventListener('click', function () { setAutoPlay(!autoPlay); });
+    fsBtn = document.createElement('button');
+    fsBtn.type = 'button'; fsBtn.className = 'xmas-chip';
+    fsBtn.textContent = '⛶ 全屏';
+    fsBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', syncFsBtn);
+    document.addEventListener('webkitfullscreenchange', syncFsBtn);
     offBtn = document.createElement('button');
     offBtn.type = 'button'; offBtn.className = 'xmas-chip';
     offBtn.textContent = '✕ 关闭圣诞';
@@ -831,7 +860,7 @@ function init() {
     countEl = document.createElement('div'); countEl.id = 'car-xmas-count';
     root.appendChild(countEl);
     dock.appendChild(hintEl); dock.appendChild(autoBtn);
-    dock.appendChild(pureBtn); dock.appendChild(offBtn);
+    dock.appendChild(pureBtn); dock.appendChild(fsBtn); dock.appendChild(offBtn);
     root.appendChild(dock);
 
     bind();
@@ -845,7 +874,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.4.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '1.5.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
