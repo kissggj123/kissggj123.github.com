@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.css v1.3.0
+ * BCOS 圣诞特效 christmas.css v1.4.0
  * 车机锁屏圣诞模块样式: 背景 3D 圣诞树画布 / 前景雪+烟花画布 /
  * 顶栏开关按钮 / 底部控制小卡。全部 pointer-events:none 的画布
  * 不拦截锁屏原有点击、滑动解锁与弹窗操作。
@@ -51,6 +51,33 @@ html.bcos-christmas-only .car-wallpaper-overlay { display: none !important; }
 }
 
 /* 底部控制小卡: 纯享 / 自动演奏 / 提示, 仅圣诞开启时出现 */
+/* 点击圣诞树倒计时大字 */
+#car-xmas-count {
+    position: absolute; left: 50%; top: 42%; z-index: 6;
+    transform: translate(-50%, -50%) scale(0.6);
+    text-align: center; pointer-events: none; opacity: 0;
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+#car-xmas-count.show { animation: xmas-count-pop 0.75s ease-out forwards; }
+#car-xmas-count .xmas-count-main {
+    font-size: clamp(56px, 14vmin, 150px); font-weight: 800; line-height: 1.1;
+    color: #fff7e0; letter-spacing: 0.04em; white-space: nowrap;
+    text-shadow: 0 0 24px rgba(255, 201, 77, 0.9), 0 0 64px rgba(255, 140, 66, 0.55),
+                 0 4px 18px rgba(0, 0, 0, 0.45);
+}
+#car-xmas-count .xmas-count-sub {
+    margin-top: 10px; font-size: clamp(15px, 2.6vmin, 24px); font-weight: 600;
+    color: rgba(255, 255, 255, 0.95); white-space: nowrap;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+@keyframes xmas-count-pop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.55); }
+    35% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+    60% { transform: translate(-50%, -50%) scale(1); }
+    85% { opacity: 1; }
+    100% { opacity: 0.92; transform: translate(-50%, -50%) scale(1); }
+}
+
 #car-xmas-dock {
     position: absolute;
     right: clamp(0.6rem, 1.6vw, 1.2rem);

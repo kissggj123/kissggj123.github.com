@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.3.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.4.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -84,7 +84,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 /* ---------- 状态 ---------- */
 var root = null, bg = null, fx = null, bctx = null, fctx = null;
-var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null;
+var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null;
 var on = false, pure = false, autoPlay = false;
 var W = 0, H = 0, DPR = 1;
 var rotY = 0.6, rotVel = 0, tiltX = 0.30, zoom = 1, zoomTarget = 1;
@@ -93,7 +93,8 @@ var pointers = new Map(), pinchDist = 0;
 var noteIdx = 0, audio = null, master = null, autoTimer = null;
 var idleTimer = null, idleToken = 0, userPlayed = false;
 var lastNoteX = -999, lastNoteT = 0;
-var snow = [], rockets = [], sparks = [], ripples = [], notesFx = [];
+var snow = [], rockets = [], sparks = [], ripples = [], notesFx = [], burstSnow = [];
+var ceremony = false, snowBoostUntil = 0, downX = 0, downY = 0, downT = 0;
 var nextFirework = 0, raf = 0, lastT = 0, hintTimer = 0;
 var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -318,14 +319,23 @@ function explode(rk) {
 function drawFx(now, dt) {
     fctx.clearRect(0, 0, W, H);
     var i, s;
-    // 雪
+    // 雪 (倒计时特效期间暴雪: 更快更大更亮)
+    var boost = now < snowBoostUntil;
     fctx.fillStyle = '#ffffff';
     for (i = 0; i < snow.length; i++) {
         s = snow[i];
-        s.y += s.v * dt * 0.06; s.sway += s.swayV * dt * 0.001;
+        s.y += s.v * dt * 0.06 * (boost ? 2.6 : 1); s.sway += s.swayV * dt * 0.001 * (boost ? 2 : 1);
         s.x += Math.sin(s.sway) * 0.35;
         if (s.y > H + 4) { s.y = -4; s.x = Math.random() * W; }
         if (s.x > W + 4) s.x = -4; if (s.x < -4) s.x = W + 4;
+        fctx.globalAlpha = boost ? Math.min(1, s.a + 0.35) : s.a;
+        fctx.beginPath(); fctx.arc(s.x, s.y, s.r * (boost ? 1.7 : 1), 0, 6.29); fctx.fill();
+    }
+    // 倒计时爆发雪花
+    for (i = burstSnow.length - 1; i >= 0; i--) {
+        s = burstSnow[i];
+        s.y += s.v * dt * 0.06; s.x += Math.sin(s.sway += 0.02) * 0.8;
+        if (s.y > H + 6) { burstSnow.splice(i, 1); continue; }
         fctx.globalAlpha = s.a;
         fctx.beginPath(); fctx.arc(s.x, s.y, s.r, 0, 6.29); fctx.fill();
     }
@@ -517,6 +527,65 @@ function setAutoPlay(v) {
 }
 
 /* ---------- 提示 ---------- */
+/* ---------- 点击圣诞树: 倒计时 → 特效下雪 ---------- */
+function christmasCountdownText() {
+    var now = new Date();
+    var target = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+    if (now > new Date(now.getFullYear(), 11, 26, 0, 0, 0)) {
+        target = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
+    }
+    var diff = target - now;
+    if (diff <= 0) return '🎅 今天就是圣诞节!';
+    var d = Math.floor(diff / 86400000);
+    var h = Math.floor(diff % 86400000 / 3600000);
+    var m = Math.floor(diff % 3600000 / 60000);
+    var s = Math.floor(diff % 60000 / 1000);
+    return '🎄 距离圣诞还有 ' + d + ' 天 ' + h + ' 时 ' + m + ' 分 ' + s + ' 秒';
+}
+function showCount(main, sub) {
+    if (!countEl) return;
+    countEl.innerHTML = '<div class="xmas-count-main"></div><div class="xmas-count-sub"></div>';
+    countEl.firstChild.textContent = main;
+    countEl.lastChild.textContent = sub || '';
+    countEl.classList.remove('show');
+    void countEl.offsetWidth; // 重启动画
+    countEl.classList.add('show');
+}
+function startCeremony() {
+    if (!on || ceremony) return;
+    ceremony = true;
+    ensureAudio();
+    var steps = [3, 2, 1];
+    steps.forEach(function (n, i) {
+        setTimeout(function () {
+            if (!on) { ceremony = false; return; }
+            showCount(String(n), christmasCountdownText());
+            if (audio) pianoNote(60 + i * 4, 0.55, audio.currentTime);
+            rotVel += 0.02;
+        }, i * 750);
+    });
+    setTimeout(function () {
+        ceremony = false;
+        if (!on) return;
+        showCount('🎄 圣诞快乐!', christmasCountdownText());
+        showHint('🎆 ' + christmasCountdownText());
+        // 特效: 烟花齐放 + 暴雪 9 秒 + 刮奏
+        [0.18, 0.38, 0.5, 0.62, 0.82].forEach(function (fx, i) {
+            setTimeout(function () { if (on) launchFirework(W * fx, true); }, i * 220);
+        });
+        snowBoostUntil = performance.now() + 9000;
+        burstSnow = [];
+        for (var i = 0; i < (reduced ? 60 : 260); i++) burstSnow.push({
+            x: Math.random() * W, y: -Math.random() * H * 0.7,
+            r: 1.2 + Math.random() * 3.2, v: 1.2 + Math.random() * 2.2,
+            sway: Math.random() * 6.28, a: 0.5 + Math.random() * 0.5
+        });
+        if (ensureAudio()) [72, 76, 79, 84, 88, 91, 96].forEach(function (m, i) {
+            pianoNote(m, 0.45, audio.currentTime + i * 0.08);
+        });
+        setTimeout(function () { if (countEl) countEl.classList.remove('show'); }, 3400);
+    }, steps.length * 750);
+}
 function showHint(text) {
     if (!hintEl) return;
     hintEl.textContent = text;
@@ -639,6 +708,7 @@ function bind() {
         }
         dragging = true; dragMoved = 0;
         lastPX = p.x; lastPY = p.y; rotVel = 0;
+        downX = p.x; downY = p.y; downT = performance.now();
         playNext(p.x, p.y);
     });
     root.addEventListener('pointermove', function (e) {
@@ -668,6 +738,14 @@ function bind() {
         }
     });
     function endPointer(e) {
+        // 点击圣诞树 (没拖动、短按、落在树身椭圆内) -> 倒计时特效
+        if (on && e.type === 'pointerup' && dragMoved < 10 &&
+            performance.now() - downT < 500 && !excluded(e) && !modalOpen()) {
+            var g = treeGeom();
+            var ex = (downX - g.cx) / (g.size * 0.85);
+            var ey = (downY - g.cy) / (g.size * 1.45);
+            if (ex * ex + ey * ey < 1) startCeremony();
+        }
         pointers.delete(e.pointerId);
         if (pointers.size < 2) pinchDist = 0;
         if (pointers.size === 0) dragging = false;
@@ -731,7 +809,7 @@ function init() {
     // 底部控制小卡
     dock = document.createElement('div'); dock.id = 'car-xmas-dock';
     hintEl = document.createElement('div'); hintEl.id = 'car-xmas-hint';
-    hintEl.textContent = '🎄 拖动转树 · 点屏幕弹钢琴 · 双击放烟花';
+    hintEl.textContent = '🎄 点圣诞树倒计时特效 · 拖动转树 · 点屏幕弹钢琴';
     pureBtn = document.createElement('button');
     pureBtn.type = 'button'; pureBtn.className = 'xmas-chip';
     pureBtn.textContent = '🎄 隐藏元素 · 纯享';
@@ -750,6 +828,8 @@ function init() {
         setOn(false, true);
         ensureFullLoad();
     });
+    countEl = document.createElement('div'); countEl.id = 'car-xmas-count';
+    root.appendChild(countEl);
     dock.appendChild(hintEl); dock.appendChild(autoBtn);
     dock.appendChild(pureBtn); dock.appendChild(offBtn);
     root.appendChild(dock);
@@ -765,7 +845,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.3.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '1.4.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
