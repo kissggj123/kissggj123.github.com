@@ -114,7 +114,7 @@ const Loader = {
     /** 加载 JS 模块: fetch 文本 → 内联注入 (可被 SW 覆盖缓存拦截) */
     js(id, url) {
         if (_jsLoaded.has(id)) return Promise.resolve(false);
-        return _fetchText(url).then(function(code) {
+        return _fetchText(url, true).then(function(code) {
             const s = document.createElement('script');
             s.textContent = code;
             s.setAttribute('data-bcos-module', id);
@@ -128,7 +128,7 @@ const Loader = {
     /** 加载 CSS 模块 */
     css(id, url) {
         if (_cssLoaded.has(id)) return Promise.resolve(false);
-        return _fetchText(url).then(function(code) {
+        return _fetchText(url, true).then(function(code) {
             const s = document.createElement('style');
             s.textContent = code;
             s.setAttribute('data-bcos-module-css', id);

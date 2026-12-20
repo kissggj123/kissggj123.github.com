@@ -39,6 +39,36 @@
             });
         }
     </script>
+
+    <!-- 更新自愈: 线上版本与本地记录不一致时, 清缓存+注销旧SW+重载一次 -->
+    <script>
+        (function () {
+            if (location.protocol.indexOf('http') !== 0) return;
+            fetch('./modules.json?_t=' + Date.now(), { cache: 'no-store' })
+                .then(function (r) { return r.json(); })
+                .then(function (reg) {
+                    var seen = localStorage.getItem('bcos.regVer');
+                    if (seen === reg.version) return;
+                    localStorage.setItem('bcos.regVer', reg.version);
+                    if (!seen) return; // 首次访问不折腾
+                    if (sessionStorage.getItem('bcos.healed') === reg.version) return;
+                    sessionStorage.setItem('bcos.healed', reg.version);
+                    var jobs = [];
+                    if (window.caches) jobs.push(caches.keys().then(function (ks) {
+                        return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+                    }));
+                    if ('serviceWorker' in navigator) jobs.push(
+                        navigator.serviceWorker.getRegistrations().then(function (rs) {
+                            return Promise.all(rs.map(function (r) { return r.unregister(); }));
+                        }));
+                    Promise.all(jobs).catch(function () {}).then(function () {
+                        var u = new URL(location.href);
+                        u.searchParams.set('_r', Date.now());
+                        location.replace(u.href);
+                    });
+                }).catch(function () {});
+        })();
+    </script>
     <!-- 圣诞模式只加载圣诞元素: 首帧判定, 圣诞模式不加载 car.css 且不渲染锁屏元素 -->
     <script>
         (function () {
