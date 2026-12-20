@@ -1,0 +1,112 @@
+/* ============================================================
+ * BCOS 圣诞特效 christmas.css v1.0.0
+ * 车机锁屏圣诞模块样式: 背景 3D 圣诞树画布 / 前景雪+烟花画布 /
+ * 顶栏开关按钮 / 底部控制小卡。全部 pointer-events:none 的画布
+ * 不拦截锁屏原有点击、滑动解锁与弹窗操作。
+ * 层级: 壁纸(0/1) < 圣诞树背景(1, DOM 后置) < 内容(2)
+ *       < 雪/烟花前景(5) < 控制小卡(6) < 弹窗(200000)
+ * ============================================================ */
+
+#car-xmas-bg,
+#car-xmas-fx {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+}
+#car-xmas-bg { z-index: 1; }
+#car-xmas-fx { z-index: 5; }
+#car-root.car-xmas-on #car-xmas-bg,
+#car-root.car-xmas-on #car-xmas-fx { opacity: 1; }
+
+/* 圣诞开启时给内容层一点暖色呼吸感, 不改布局 */
+#car-root.car-xmas-on .car-digital-clock {
+    text-shadow: 0 0 28px var(--car-glow), 0 0 46px rgba(255, 190, 80, 0.35);
+}
+
+/* 顶栏 🎄 开关 (复用 car-badge 视觉, 仅加激活态) */
+#car-xmas-btn { cursor: pointer; }
+#car-xmas-btn.car-xmas-active {
+    border-color: rgba(255, 205, 90, 0.75) !important;
+    color: #ffd97a !important;
+    box-shadow: 0 0 14px rgba(255, 190, 80, 0.45), inset 0 0 10px rgba(255, 190, 80, 0.18);
+}
+
+/* 底部控制小卡: 纯享 / 自动演奏 / 提示, 仅圣诞开启时出现 */
+#car-xmas-dock {
+    position: absolute;
+    right: clamp(0.6rem, 1.6vw, 1.2rem);
+    bottom: clamp(3.4rem, 8vh, 4.6rem);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.45rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s;
+    pointer-events: none;
+}
+#car-root.car-xmas-on #car-xmas-dock {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+#car-xmas-dock .xmas-chip {
+    pointer-events: auto;
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(8, 18, 28, 0.55);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    color: #eaf6ff;
+    border-radius: 999px;
+    padding: 0.42rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+#car-xmas-dock .xmas-chip:active { transform: scale(0.96); }
+#car-xmas-dock .xmas-chip.xmas-chip-on {
+    border-color: rgba(255, 205, 90, 0.8);
+    color: #ffd97a;
+    box-shadow: 0 0 16px rgba(255, 190, 80, 0.4);
+}
+#car-xmas-hint {
+    pointer-events: none;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgba(234, 246, 255, 0.82);
+    background: rgba(8, 18, 28, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    white-space: nowrap;
+}
+
+/* 纯享模式: 内容层退到几乎透明, 只留圣诞树作背景全屏呈现;
+   控制小卡在内容层之外, 始终可点退出, 不会把人锁在里面 */
+#car-root.car-xmas-pure .car-content-layer {
+    opacity: 0.07;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+}
+#car-root .car-content-layer { transition: opacity 0.8s ease; }
+#car-root.car-xmas-pure #car-xmas-dock { bottom: clamp(1rem, 3vh, 1.6rem); }
+
+@media (prefers-reduced-motion: reduce) {
+    #car-xmas-bg, #car-xmas-fx, #car-xmas-dock { transition: none; }
+}
