@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.9.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v2.0.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -127,7 +127,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 /* ---------- 状态 ---------- */
 var root = null, bg = null, fx = null, bctx = null, fctx = null;
-var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null, fsBtn = null, songBtn = null, instBtn = null, songMenu = null;
+var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null, fsBtn = null, songBtn = null, instBtn = null, songMenu = null, drumBtn = null;
 var sceneCanvas = null, stars = [];
 var on = false, pure = false, autoPlay = false;
 var W = 0, H = 0, DPR = 1;
@@ -651,10 +651,82 @@ var INSTRUMENTS = [
       attack: 0.002, decay: 2.8, bright: 6000 },
     { name: '弦乐', icon: '🎻', partials: [[1, 0.85, 'sawtooth'], [2, 0.3, 'sawtooth'], [3, 0.12, 'sine']],
       attack: 0.09, decay: 1.9, bright: 1900, vibrato: true },
+    { name: '吉他', icon: '🎸', partials: [[1, 1, 'sine']],
+      attack: 0.002, decay: 2.4, bright: 3800, karplus: true },
     { name: '管风琴', icon: '⛪', partials: [[1, 0.9, 'sine'], [2, 0.55, 'sine'], [3, 0.34, 'sine'], [4, 0.2, 'sine'], [6, 0.08, 'sine']],
       attack: 0.04, decay: 2.6, bright: 2400 }
 ];
 var instIdx = 0;
+var drumsOn = true, drumTimer = null, drumStep = 0, drumNextT = 0, lastPlayT = 0;
+function drumHit(kind, t, vel) {
+    if (!audio) return;
+    var out = audio.createGain(); out.gain.value = vel;
+    out.connect(master);
+    if (kind === 'kick') {
+        var o = audio.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(150, t);
+        o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+        var g = audio.createGain();
+        g.gain.setValueAtTime(1, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.26);
+        return;
+    }
+    var len = Math.floor(audio.sampleRate * (kind === 'hat' ? 0.05 : 0.18));
+    var buf = audio.createBuffer(1, len, audio.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = audio.createBufferSource(); src.buffer = buf;
+    var flt = audio.createBiquadFilter();
+    flt.type = kind === 'hat' ? 'highpass' : 'bandpass';
+    flt.frequency.value = kind === 'hat' ? 7500 : 1900;
+    src.connect(flt); flt.connect(out); src.start(t);
+    if (kind === 'snare') {
+        var o2 = audio.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 190;
+        var g2 = audio.createGain();
+        g2.gain.setValueAtTime(0.6, t);
+        g2.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        o2.connect(g2); g2.connect(out); o2.start(t); o2.stop(t + 0.1);
+    }
+    if (kind === 'bell') {
+        [1568, 2093].forEach(function (fr) {
+            var o3 = audio.createOscillator(); o3.type = 'sine'; o3.frequency.value = fr;
+            var g3 = audio.createGain();
+            g3.gain.setValueAtTime(0.16, t);
+            g3.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+            o3.connect(g3); g3.connect(out); o3.start(t); o3.stop(t + 0.32);
+        });
+    }
+}
+function drumPattern(step, t) {
+    // 劲爆八分音符律动: 四底鼓 + 反拍军鼓 + 镲 + 圣诞铃
+    if (step % 2 === 0) drumHit('kick', t, 0.85);
+    if (step % 8 === 6) drumHit('kick', t, 0.6);
+    if (step % 4 === 2) drumHit('snare', t, 0.55);
+    drumHit('hat', t, step % 2 === 0 ? 0.20 : 0.34);
+    if (step % 4 === 0) drumHit('bell', t, 0.5);
+    if (step % 16 === 14) drumHit('snare', t, 0.4);
+}
+function startDrums() {
+    lastPlayT = performance.now();
+    if (!drumsOn || drumTimer || !ensureAudio()) return;
+    drumStep = 0;
+    drumNextT = audio.currentTime + 0.06;
+    drumTimer = setInterval(function () {
+        if (!on || !drumsOn) { stopDrums(); return; }
+        if (!autoPlay && performance.now() - lastPlayT > 9000 && !noteQueue.length) {
+            stopDrums(); return;
+        }
+        var eighth = SONGS[songIdx].stepMs / 2000;
+        while (drumNextT < audio.currentTime + 0.18) {
+            drumPattern(drumStep, drumNextT);
+            drumStep++; drumNextT += eighth;
+        }
+    }, 60);
+}
+function stopDrums() {
+    if (drumTimer) { clearInterval(drumTimer); drumTimer = null; }
+}
 function switchInstrument(i, announce) {
     instIdx = ((i % INSTRUMENTS.length) + INSTRUMENTS.length) % INSTRUMENTS.length;
     store('inst', String(instIdx));
@@ -697,6 +769,20 @@ function pianoNote(midi, velocity, when, panX, panY) {
     out.gain.linearRampToValueAtTime(velocity, t + inst.attack);
     out.gain.exponentialRampToValueAtTime(velocity * 0.32, t + inst.attack + 0.35);
     out.gain.exponentialRampToValueAtTime(0.0008, t + inst.decay);
+    if (inst.karplus) {
+        // Karplus-Strong: 噪声激励 + 延迟线反馈 = 拨弦
+        var dur = Math.max(0.5, inst.decay);
+        var buf = audio.createBuffer(1, Math.floor(audio.sampleRate * dur), audio.sampleRate);
+        var data = buf.getChannelData(0);
+        var period = Math.max(2, Math.round(audio.sampleRate / f));
+        for (var i = 0; i < data.length; i++) {
+            data[i] = i < period ? (Math.random() * 2 - 1)
+                                 : 0.996 * 0.5 * (data[i - period] + data[i - period + 1]);
+        }
+        var src = audio.createBufferSource(); src.buffer = buf;
+        src.connect(out); src.start(t);
+        return;
+    }
     inst.partials.forEach(function (h) {
         var o = audio.createOscillator();
         o.type = h[2]; o.frequency.value = f * h[0];
@@ -810,6 +896,7 @@ function armIdleFill() {
 // 队列自动补上再落到目标音; 点的音不在附近则吸附下一个音, 永不弹错
 function playNext(x, y, fromAuto) {
     clearTimeout(idleTimer);
+    startDrums();
     if (!fromAuto) userPlayed = true;
     lastNoteX = x; lastNoteT = performance.now();
     var pc = fromAuto
@@ -975,7 +1062,7 @@ function setOn(v, save) {
                       : '🎄 拖动转树 · 点屏幕弹钢琴 · 双击放烟花');
     } else {
         cancelAnimationFrame(raf);
-        clearQueue(); clearTimeout(idleTimer);
+        clearQueue(); stopDrums(); clearTimeout(idleTimer);
         setAutoPlay(false);
         setPure(false);
         rockets = []; sparks = []; ripples = []; notesFx = [];
@@ -1214,6 +1301,16 @@ function init() {
     instBtn.type = 'button'; instBtn.className = 'xmas-chip';
     instBtn.textContent = INSTRUMENTS[instIdx].icon + ' ' + INSTRUMENTS[instIdx].name;
     instBtn.addEventListener('click', function () { switchInstrument(instIdx + 1, true); });
+    drumBtn = document.createElement('button');
+    drumBtn.type = 'button'; drumBtn.className = 'xmas-chip xmas-chip-on';
+    drumBtn.textContent = '🥁 鼓点';
+    drumBtn.addEventListener('click', function () {
+        drumsOn = !drumsOn;
+        store('drums', drumsOn ? '1' : '0');
+        drumBtn.classList.toggle('xmas-chip-on', drumsOn);
+        showHint(drumsOn ? '🥁 鼓点开 · 劲爆起来' : '🥁 鼓点关');
+        if (drumsOn) startDrums(); else stopDrums();
+    });
     autoBtn = document.createElement('button');
     autoBtn.type = 'button'; autoBtn.className = 'xmas-chip';
     autoBtn.textContent = '🎹 自动演奏';
@@ -1234,11 +1331,15 @@ function init() {
     countEl = document.createElement('div'); countEl.id = 'car-xmas-count';
     root.appendChild(countEl);
     dock.appendChild(songMenu);
-    dock.appendChild(hintEl); dock.appendChild(songBtn); dock.appendChild(instBtn); dock.appendChild(autoBtn);
+    dock.appendChild(hintEl); dock.appendChild(songBtn); dock.appendChild(instBtn); dock.appendChild(drumBtn); dock.appendChild(autoBtn);
     dock.appendChild(pureBtn); dock.appendChild(fsBtn); dock.appendChild(offBtn);
     root.appendChild(dock);
 
     bind();
+    if (read('drums') === '0') {
+        drumsOn = false;
+        if (drumBtn) drumBtn.classList.remove('xmas-chip-on');
+    }
     var savedInst = parseInt(read('inst') || '0', 10);
     if (savedInst > 0 && savedInst < INSTRUMENTS.length) switchInstrument(savedInst, false);
     var savedSong = parseInt(read('song') || '0', 10);
@@ -1253,7 +1354,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.9.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '2.0.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
