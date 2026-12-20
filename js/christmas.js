@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.5.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.6.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -23,19 +23,62 @@ if (typeof window !== 'undefined') {
 
 /* ---------- 纯逻辑 (可单测) ---------- */
 // 《铃儿响叮当》副歌旋律 (MIDI 音高), chord 为该音起的伴奏和弦根音组
-var MELODY = (function () {
-    var E = 64, G = 67, C = 60, D = 62, F = 65; // E4 G4 C4 D4 F4
-    var seq = [
-        E, E, E, 0, E, E, E, 0, E, G, C, D, E, 0, 0, 0,
-        F, F, F, F, F, E, E, E, E, D, D, E, D, 0, G, 0,
-        E, E, E, 0, E, E, E, 0, E, G, C, D, E, 0, 0, 0,
-        F, F, F, F, F, E, E, E, G, G, F, D, C, 0, 0, 0
-    ];
-    var chords = { 0: [48, 52, 55], 16: [53, 57, 60], 24: [48, 52, 55],
-                   28: [55, 59, 62], 32: [48, 52, 55], 48: [53, 57, 60],
-                   56: [55, 59, 62], 60: [48, 52, 55] };
+// 多首圣诞歌: [midi, 步数] 对, 展开为步进序列 (延音步 midi=-1, 休止 0)
+function buildSong(pairs, chordList) {
+    var seq = [];
+    pairs.forEach(function (pr) {
+        seq.push(pr[0]);
+        for (var i = 1; i < pr[1]; i++) seq.push(pr[0] > 0 ? -1 : 0);
+    });
+    while (seq.length % 16 !== 0) seq.push(0);
+    var chords = {};
+    chordList.forEach(function (c, i) { chords[i * 16] = c; });
     return seq.map(function (m, i) { return { midi: m, chord: chords[i] || null }; });
-})();
+}
+var CH_C = [48, 52, 55], CH_F = [53, 57, 60], CH_G = [55, 59, 62], CH_AM = [57, 60, 64];
+var SONGS = [
+    { name: '铃儿响叮当', stepMs: 430, steps: buildSong(
+        [[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1],[62,1],[64,4],
+         [65,1],[65,1],[65,1],[65,1],[65,1],[64,1],[64,1],[64,1],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],
+         [64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1],[62,1],[64,4],
+         [65,1],[65,1],[65,1],[65,1],[65,1],[64,1],[64,1],[64,1],[67,1],[67,1],[65,1],[62,1],[60,4]],
+        [CH_C, CH_F, CH_C, CH_F]) },
+    { name: '我们祝你圣诞快乐', stepMs: 400, steps: buildSong(
+        [[67,1],[72,1],[72,1],[74,1],[72,1],[71,1],[69,1],[69,1],
+         [74,1],[74,1],[76,1],[74,1],[72,1],[71,1],[67,1],[67,1],
+         [76,1],[76,1],[77,1],[76,1],[74,1],[72,1],[69,1],[71,1],
+         [72,3],[0,1],[72,1],[72,1],[74,1],[72,1],[71,1],[69,1],
+         [69,1],[74,1],[74,1],[76,1],[74,1],[72,1],[71,1],[67,1],
+         [67,1],[72,1],[72,1],[74,1],[72,1],[71,1],[69,1],[71,1],[72,4]],
+        [CH_C, CH_G, CH_F, CH_C, CH_G, CH_C]) },
+    { name: '平安夜', stepMs: 560, steps: buildSong(
+        [[67,2],[69,1],[67,3],[64,3],[67,2],[69,1],[67,3],[64,3],
+         [74,3],[74,3],[71,6],[72,3],[72,3],[67,6],
+         [69,3],[69,3],[72,2],[71,1],[69,2],[67,1],[69,2],[67,1],[64,3],
+         [69,3],[69,3],[72,2],[71,1],[69,2],[67,1],[69,2],[67,1],[64,3],
+         [74,3],[74,3],[77,2],[74,1],[71,2],[72,1],[76,3],
+         [72,2],[67,1],[64,2],[67,1],[65,2],[62,1],[60,6]],
+        [CH_C, CH_C, CH_G, CH_C, CH_F, CH_C]) },
+    { name: '装点大厅', stepMs: 380, steps: buildSong(
+        [[72,1],[71,1],[69,1],[67,1],[65,1],[67,1],[69,1],[65,1],
+         [67,1],[69,1],[71,1],[67,1],[69,1],[71,1],[72,2],
+         [72,1],[71,1],[69,1],[67,1],[65,1],[67,1],[69,1],[65,1],
+         [67,1],[69,1],[71,1],[67,1],[69,1],[67,1],[65,2],
+         [67,1],[67,1],[69,1],[67,1],[65,1],[64,1],[65,1],[62,1],
+         [64,1],[65,1],[67,1],[65,1],[64,1],[65,1],[67,2],
+         [72,1],[71,1],[69,1],[67,1],[65,1],[67,1],[69,1],[65,1],
+         [67,1],[69,1],[71,1],[67,1],[69,1],[67,1],[65,2]],
+        [CH_F, CH_C, CH_F, CH_C, CH_C, CH_G, CH_F, CH_F]) },
+    { name: '圣诞树', stepMs: 480, steps: buildSong(
+        [[60,1],[65,2],[65,1],[67,1],[69,2],[69,1],[71,1],[69,1],[67,1],[64,2],
+         [64,1],[69,2],[69,1],[71,1],[72,2],[72,1],[74,1],[72,1],[71,1],[69,2],
+         [69,1],[65,2],[65,1],[67,1],[69,2],[69,1],[71,1],[69,1],[67,1],[64,2],
+         [64,1],[60,1],[65,2],[65,1],[67,1],[69,2],[69,1],[71,1],[69,1],[67,1],[64,2],
+         [64,1],[60,1],[65,2],[65,1],[67,1],[69,2],[69,1],[71,1],[69,1],[67,1],[65,3]],
+        [CH_F, CH_F, CH_F, CH_C, CH_F]) }
+];
+var songIdx = 0;
+var MELODY = SONGS[0].steps;
 var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 function noteName(midi) { return NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1); }
 function midiFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
@@ -63,7 +106,7 @@ function zonePitchClass(x, width) {
 function findTarget(fromIdx, pc) {
     var fill = [], i = fromIdx;
     while (i < MELODY.length && fill.length <= 4) {
-        if (MELODY[i].midi !== 0) {
+        if (MELODY[i].midi > 0) {
             if (MELODY[i].midi % 12 === pc) return { target: i, fill: fill };
             fill.push(i);
         }
@@ -71,12 +114,12 @@ function findTarget(fromIdx, pc) {
     }
     // 吸附: 下一个非休止音
     i = fromIdx;
-    while (i < MELODY.length && MELODY[i].midi === 0) i++;
+    while (i < MELODY.length && MELODY[i].midi <= 0) i++;
     if (i >= MELODY.length) return { target: -1, fill: [] }; // 只剩休止, 曲终
     return { target: i, fill: [] };
 }
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { MELODY: MELODY, noteName: noteName, midiFreq: midiFreq,
+    module.exports = { MELODY: MELODY, SONGS: SONGS, noteName: noteName, midiFreq: midiFreq,
                        inSeason: inSeason, project: project,
                        zonePitchClass: zonePitchClass, findTarget: findTarget };
     return;
@@ -84,7 +127,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
 /* ---------- 状态 ---------- */
 var root = null, bg = null, fx = null, bctx = null, fctx = null;
-var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null, fsBtn = null;
+var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null, fsBtn = null, songBtn = null;
+var sceneCanvas = null, stars = [];
 var on = false, pure = false, autoPlay = false;
 var W = 0, H = 0, DPR = 1;
 var rotY = 0.6, rotVel = 0, tiltX = 0.30, zoom = 1, zoomTarget = 1;
@@ -202,8 +246,130 @@ function drawStar(x, y, r, rot, alpha) {
     bctx.fillStyle = '#ffd94d'; bctx.fill();
     bctx.restore();
 }
+function pine(c, x, y, h, color) {
+    c.fillStyle = color;
+    for (var i = 0; i < 3; i++) {
+        var w = h * (0.42 - i * 0.09), yy = y - h * i * 0.28;
+        c.beginPath();
+        c.moveTo(x, yy - h * 0.52); c.lineTo(x - w / 2, yy); c.lineTo(x + w / 2, yy);
+        c.closePath(); c.fill();
+    }
+    c.fillRect(x - h * 0.03, y, h * 0.06, h * 0.1);
+}
+function buildScene() {
+    sceneCanvas = document.createElement('canvas');
+    sceneCanvas.width = Math.round(W * DPR); sceneCanvas.height = Math.round(H * DPR);
+    var c = sceneCanvas.getContext('2d');
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var horizon = H * 0.84, i, x, y;
+    // 夜空渐变
+    var sky = c.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#04061a'); sky.addColorStop(0.45, '#0a1233');
+    sky.addColorStop(0.8, '#17305e'); sky.addColorStop(1, '#274b7a');
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    // 月亮 + 光晕
+    var mx = W * 0.12, my = H * 0.14, mr = Math.min(W, H) * 0.045;
+    var mg = c.createRadialGradient(mx, my, 0, mx, my, mr * 6);
+    mg.addColorStop(0, 'rgba(255,244,200,0.5)'); mg.addColorStop(1, 'rgba(255,244,200,0)');
+    c.fillStyle = mg; c.fillRect(mx - mr * 6, my - mr * 6, mr * 12, mr * 12);
+    c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(mx, my, mr, 0, 6.29); c.fill();
+    c.fillStyle = 'rgba(220,205,160,0.5)';
+    c.beginPath(); c.arc(mx - mr * 0.3, my - mr * 0.2, mr * 0.18, 0, 6.29); c.fill();
+    c.beginPath(); c.arc(mx + mr * 0.35, my + mr * 0.3, mr * 0.13, 0, 6.29); c.fill();
+    // 雪山两层
+    function mountains(baseY, amp, color, seed) {
+        c.fillStyle = color; c.beginPath(); c.moveTo(0, baseY);
+        for (x = 0; x <= W; x += W / 24) {
+            y = baseY - amp * (0.35 + 0.65 * Math.abs(Math.sin(x * 0.011 + seed) *
+                Math.cos(x * 0.004 + seed * 2)));
+            c.lineTo(x, y);
+        }
+        c.lineTo(W, baseY); c.closePath(); c.fill();
+    }
+    mountains(horizon, H * 0.34, '#16294d', 1.7);
+    mountains(horizon, H * 0.22, '#1d3560', 4.2);
+    // 松林两层 (远淡近深)
+    for (i = 0; i < 46; i++) {
+        x = (i / 46) * W + Math.sin(i * 37.7) * 14;
+        pine(c, x, horizon + 4, H * (0.10 + 0.05 * Math.abs(Math.sin(i * 12.3))), '#12263f');
+    }
+    // 雪地
+    var gnd = c.createLinearGradient(0, horizon, 0, H);
+    gnd.addColorStop(0, '#cfe4f7'); gnd.addColorStop(0.4, '#a9c8e8'); gnd.addColorStop(1, '#7fa8d4');
+    c.fillStyle = gnd; c.fillRect(0, horizon, W, H - horizon);
+    c.fillStyle = 'rgba(255,255,255,0.35)';
+    c.beginPath(); c.ellipse(W * 0.5, horizon + (H - horizon) * 0.35, W * 0.55, (H - horizon) * 0.4, 0, 0, 6.29); c.fill();
+    for (i = 0; i < 34; i++) {
+        x = (i / 34) * W + Math.cos(i * 51.3) * 18;
+        pine(c, x, H * 0.995, H * (0.14 + 0.09 * Math.abs(Math.cos(i * 9.1))), '#0b1e33');
+    }
+    // 小木屋 (暖窗 + 烟囱 + 积雪屋顶), 左下
+    var cw = Math.min(W, H) * 0.17, ch = cw * 0.62, cx0 = W * 0.055, cy0 = horizon + (H - horizon) * 0.18;
+    c.fillStyle = '#4a2f22'; c.fillRect(cx0, cy0, cw, ch);
+    c.fillStyle = '#5d3a28';
+    for (i = 1; i < 4; i++) c.fillRect(cx0, cy0 + ch * i / 4, cw, 2);
+    c.fillStyle = '#3a241a';
+    c.beginPath(); c.moveTo(cx0 - cw * 0.12, cy0); c.lineTo(cx0 + cw / 2, cy0 - ch * 0.62);
+    c.lineTo(cx0 + cw * 1.12, cy0); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(240,248,255,0.95)'; c.lineWidth = Math.max(3, cw * 0.05); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx0 - cw * 0.12, cy0); c.lineTo(cx0 + cw / 2, cy0 - ch * 0.62);
+    c.lineTo(cx0 + cw * 1.12, cy0); c.stroke();
+    c.fillStyle = '#6b4a35'; c.fillRect(cx0 + cw * 0.68, cy0 - ch * 0.72, cw * 0.14, ch * 0.42);
+    c.fillStyle = '#ffd166';
+    c.shadowColor = '#ffb703'; c.shadowBlur = 18;
+    c.fillRect(cx0 + cw * 0.14, cy0 + ch * 0.28, cw * 0.24, ch * 0.34);
+    c.fillRect(cx0 + cw * 0.60, cy0 + ch * 0.28, cw * 0.24, ch * 0.34);
+    c.shadowBlur = 0;
+    c.strokeStyle = '#4a2f22'; c.lineWidth = 2;
+    c.strokeRect(cx0 + cw * 0.14, cy0 + ch * 0.28, cw * 0.24, ch * 0.34);
+    c.strokeRect(cx0 + cw * 0.60, cy0 + ch * 0.28, cw * 0.24, ch * 0.34);
+    // 星星 (动态闪烁用坐标)
+    stars = [];
+    for (i = 0; i < (reduced ? 60 : 190); i++) stars.push({
+        x: Math.random() * W, y: Math.random() * horizon * 0.85,
+        r: 0.6 + Math.random() * 1.5, phase: Math.random() * 6.28,
+        sp: 0.5 + Math.random() * 1.6
+    });
+}
+function drawScene(now) {
+    if (!sceneCanvas) buildScene();
+    bctx.drawImage(sceneCanvas, 0, 0, W, H);
+    // 极光缎带
+    if (!reduced) {
+        for (var b = 0; b < 3; b++) {
+            var grad = bctx.createLinearGradient(0, H * 0.02, 0, H * 0.42);
+            var hue = ['rgba(64,255,170,', 'rgba(96,200,255,', 'rgba(190,120,255,'][b];
+            grad.addColorStop(0, hue + '0)');
+            grad.addColorStop(0.5, hue + (0.13 - b * 0.03) + ')');
+            grad.addColorStop(1, hue + '0)');
+            bctx.fillStyle = grad;
+            bctx.beginPath();
+            for (var x = 0; x <= W; x += 24) {
+                var y = H * (0.10 + b * 0.07) +
+                    Math.sin(x * 0.004 + now * 0.00022 + b * 1.9) * H * 0.045 +
+                    Math.sin(x * 0.011 - now * 0.00013) * H * 0.02;
+                if (x === 0) bctx.moveTo(x, y); else bctx.lineTo(x, y);
+            }
+            for (x = W; x >= 0; x -= 24) {
+                var y2 = H * (0.30 + b * 0.07) +
+                    Math.sin(x * 0.004 + now * 0.00022 + b * 1.9) * H * 0.045;
+                bctx.lineTo(x, y2);
+            }
+            bctx.closePath(); bctx.fill();
+        }
+    }
+    // 星星闪烁
+    bctx.fillStyle = '#ffffff';
+    for (var i = 0; i < stars.length; i++) {
+        var st = stars[i];
+        bctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(now * 0.001 * st.sp + st.phase));
+        bctx.beginPath(); bctx.arc(st.x, st.y, st.r, 0, 6.29); bctx.fill();
+    }
+    bctx.globalAlpha = 1;
+}
 function drawTree(now) {
     bctx.clearRect(0, 0, W, H);
+    drawScene(now);
     var g = treeGeom();
     // 树下雪地光晕
     var gy = g.cy + 1.52 * g.size;
@@ -391,20 +557,27 @@ function ensureAudio() {
     if (audio) { if (audio.state === 'suspended') audio.resume(); return true; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    audio = new AC();
+    try { audio = new AC({ latencyHint: 'interactive' }); } catch (e) { audio = new AC(); }
     master = audio.createGain(); master.gain.value = 0.9;
     var comp = audio.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 4;
     master.connect(comp); comp.connect(audio.destination);
-    // 简单回声混响: 延迟 + 反馈 + 低通
-    var delay = audio.createDelay(1); delay.delayTime.value = 0.19;
-    var fb = audio.createGain(); fb.gain.value = 0.32;
-    var wet = audio.createGain(); wet.gain.value = 0.16;
-    var lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400;
-    master.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay);
-    lp.connect(wet); wet.connect(comp);
+    // 空间混响 (卷积, 生成式立体声脉冲): 大厅感, 全景声风格包围
+    var conv = audio.createConvolver();
+    var irLen = Math.floor(audio.sampleRate * 2.4);
+    var ir = audio.createBuffer(2, irLen, audio.sampleRate);
+    for (var ch = 0; ch < 2; ch++) {
+        var d = ir.getChannelData(ch);
+        for (var i = 0; i < irLen; i++) {
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 2.6);
+        }
+    }
+    conv.buffer = ir;
+    var wet = audio.createGain(); wet.gain.value = 0.38;
+    master.connect(conv); conv.connect(wet); wet.connect(comp);
     return true;
 }
-function pianoNote(midi, velocity, when) {
+function pianoNote(midi, velocity, when, panX, panY) {
     if (!ensureAudio()) return;
     var t = when || audio.currentTime;
     var f = midiFreq(midi);
@@ -412,10 +585,26 @@ function pianoNote(midi, velocity, when) {
     var filter = audio.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.value = 1800 + velocity * 3200;
-    out.connect(filter); filter.connect(master);
+    out.connect(filter);
+    // HRTF 空间声像: 点在哪, 声音就从哪来 (左右 + 高低)
+    if (audio.createPanner) {
+        var pan = audio.createPanner();
+        pan.panningModel = 'HRTF'; pan.distanceModel = 'inverse';
+        pan.refDistance = 1; pan.maxDistance = 12; pan.rolloffFactor = 0.6;
+        var px = Math.max(-1, Math.min(1, panX || 0)) * 2.2;
+        var py = Math.max(-1, Math.min(1, panY || 0)) * 1.4;
+        if (pan.positionX) {
+            pan.positionX.value = px; pan.positionY.value = py; pan.positionZ.value = -2.4;
+        } else if (pan.setPosition) pan.setPosition(px, py, -2.4);
+        filter.connect(pan); pan.connect(master);
+    } else if (audio.createStereoPanner) {
+        var sp = audio.createStereoPanner();
+        sp.pan.value = Math.max(-1, Math.min(1, panX || 0));
+        filter.connect(sp); sp.connect(master);
+    } else filter.connect(master);
     // 钢琴式衰减包络
     out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(velocity, t + 0.006);
+    out.gain.linearRampToValueAtTime(velocity, t + 0.003);
     out.gain.exponentialRampToValueAtTime(velocity * 0.32, t + 0.35);
     out.gain.exponentialRampToValueAtTime(0.0008, t + 2.1);
     [[1, 1, 'triangle'], [2, 0.42, 'sine'], [3, 0.16, 'sine'], [4.01, 0.06, 'sine']]
@@ -430,20 +619,36 @@ function pianoNote(midi, velocity, when) {
 // 弹旋律第 idx 步 (含和弦/涟漪/音符字), velScale 控制强弱
 function playStep(idx, x, y, velScale) {
     var item = MELODY[idx];
-    if (!item || item.midi === 0) return;
+    if (!item || item.midi <= 0) return;
     var vel = (0.5 + 0.4 * (1 - Math.max(0, Math.min(1, y / Math.max(1, H))))) * (velScale || 1);
-    pianoNote(item.midi + 12, vel);              // 旋律高八度, 清亮
+    var panX = (x / Math.max(1, W)) * 2 - 1;
+    var panY = 0.5 - y / Math.max(1, H);
+    pianoNote(item.midi + 12, vel, 0, panX, panY);   // 旋律高八度, 声像跟手指
     if (item.chord) item.chord.forEach(function (m, i) {
-        pianoNote(m, 0.20 * (velScale || 1), audio ? audio.currentTime + i * 0.045 : 0);
+        pianoNote(m, 0.20 * (velScale || 1),
+                  audio ? audio.currentTime + i * 0.045 : 0,
+                  -0.55 + i * 0.55, -0.25);          // 和弦左右铺开
     });
     ripples.push({ x: x, y: y, r: 6, a: 0.85, color: '#ffd166' });
     notesFx.push({ x: x, y: y - 14, a: 1, size: 20 + Math.random() * 10,
                    text: '♪ ' + noteName(item.midi + 12), phase: Math.random() * 6.28 });
     rotVel += 0.012;
 }
+function switchSong(i, announce) {
+    songIdx = ((i % SONGS.length) + SONGS.length) % SONGS.length;
+    MELODY = SONGS[songIdx].steps;
+    noteIdx = 0; userPlayed = false;
+    store('song', String(songIdx));
+    if (songBtn) songBtn.textContent = '🎵 ' + SONGS[songIdx].name;
+    if (announce) showHint('🎵 换歌: 《' + SONGS[songIdx].name + '》· 随便点/划, 缺音自动补');
+    if (autoPlay) setAutoPlay(true);   // 按新歌速度重排自动演奏
+}
 function songDone() {
+    var doneName = SONGS[songIdx].name;
     noteIdx = 0;
-    showHint('🎉 一首《铃儿响叮当》弹完啦, 再点从头来');
+    showHint('🎉 一首《' + doneName + '》弹完啦, 下一首《' +
+             SONGS[(songIdx + 1) % SONGS.length].name + '》');
+    setTimeout(function () { if (on) switchSong(songIdx + 1, false); }, 1400);
     launchFirework(W * 0.3, true); launchFirework(W * 0.7, true);
     setTimeout(function () { if (on) launchFirework(W * 0.5, true); }, 450);
 }
@@ -459,7 +664,7 @@ function armIdleFill() {
         showHint('🎹 自动补全这一句…');
         var step = function () {
             if (!on || token !== idleToken) return;
-            while (noteIdx < phraseEnd && MELODY[noteIdx].midi === 0) noteIdx++;
+            while (noteIdx < phraseEnd && MELODY[noteIdx].midi <= 0) noteIdx++;
             if (noteIdx >= phraseEnd) {
                 if (noteIdx >= MELODY.length) songDone();
                 else showHint('🎹 这一句补全啦 · 点屏幕继续下一句');
@@ -482,7 +687,7 @@ function playNext(x, y, fromAuto) {
     if (!fromAuto) userPlayed = true;
     lastNoteX = x; lastNoteT = performance.now();
     var pc = fromAuto
-        ? (function () { var i = noteIdx; while (i < MELODY.length && MELODY[i].midi === 0) i++;
+        ? (function () { var i = noteIdx; while (i < MELODY.length && MELODY[i].midi <= 0) i++;
                          return i < MELODY.length ? MELODY[i].midi % 12 : 0; })()
         : zonePitchClass(x, W);
     var found = findTarget(noteIdx, pc);
@@ -496,13 +701,13 @@ function playNext(x, y, fromAuto) {
     else setTimeout(function () { if (on) playStep(target, x, y, 1); }, delay);
     noteIdx = target + 1;
     var restOnly = true;
-    for (var ri = noteIdx; ri < MELODY.length; ri++) if (MELODY[ri].midi !== 0) restOnly = false;
+    for (var ri = noteIdx; ri < MELODY.length; ri++) if (MELODY[ri].midi > 0) restOnly = false;
     if (noteIdx >= MELODY.length || restOnly) {
         setTimeout(function () { if (on) songDone(); }, delay + 60);
     } else {
         showHint(fill.length
             ? '🎹 缺失的 ' + fill.length + ' 个音已自动补上 · ' + noteIdx + '/' + MELODY.length
-            : '🎹《铃儿响叮当》' + noteIdx + '/' + MELODY.length + ' · 随便点/划, 缺音自动补');
+            : '🎹《' + SONGS[songIdx].name + '》' + noteIdx + '/' + MELODY.length + ' · 随便点/划, 缺音自动补');
         armIdleFill();
     }
 }
@@ -522,7 +727,7 @@ function setAutoPlay(v) {
                      g.cy + (Math.random() - 0.5) * g.size * 1.6, true);
         };
         step();
-        autoTimer = setInterval(step, 430);
+        autoTimer = setInterval(step, SONGS[songIdx].stepMs);
     }
 }
 
@@ -606,6 +811,7 @@ function resize() {
     bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     buildSnow();
+    buildScene();
 }
 function frame(now) {
     if (!on) return;
@@ -840,6 +1046,10 @@ function init() {
         setPure(!pure);
         if (!pure) ensureFullLoad();
     });
+    songBtn = document.createElement('button');
+    songBtn.type = 'button'; songBtn.className = 'xmas-chip';
+    songBtn.textContent = '🎵 ' + SONGS[songIdx].name;
+    songBtn.addEventListener('click', function () { switchSong(songIdx + 1, true); });
     autoBtn = document.createElement('button');
     autoBtn.type = 'button'; autoBtn.className = 'xmas-chip';
     autoBtn.textContent = '🎹 自动演奏';
@@ -859,11 +1069,13 @@ function init() {
     });
     countEl = document.createElement('div'); countEl.id = 'car-xmas-count';
     root.appendChild(countEl);
-    dock.appendChild(hintEl); dock.appendChild(autoBtn);
+    dock.appendChild(hintEl); dock.appendChild(songBtn); dock.appendChild(autoBtn);
     dock.appendChild(pureBtn); dock.appendChild(fsBtn); dock.appendChild(offBtn);
     root.appendChild(dock);
 
     bind();
+    var savedSong = parseInt(read('song') || '0', 10);
+    if (savedSong > 0 && savedSong < SONGS.length) switchSong(savedSong, false);
     // 初始开关: URL 参数 > 手动选择 > 圣诞季自动开启
     var q = new URLSearchParams(location.search).get('christmas');
     var saved = read('on');
@@ -874,7 +1086,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.5.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '1.6.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
