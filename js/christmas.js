@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.6.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.7.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -920,13 +920,29 @@ function excluded(e) {
     return !!(e.target && e.target.closest && e.target.closest(EXCLUDE));
 }
 function modalOpen() { return !!root.querySelector('.car-modal-overlay.active'); }
+// 圣诞演奏时禁用一切响应: 除右下角小卡与圣诞按钮外,
+// 设置/解锁/壁纸/弹窗等所有点击在捕获阶段就被截断
+function xmasAllowed(e) {
+    return !!(e.target && e.target.closest &&
+              e.target.closest('#car-xmas-dock, #car-xmas-btn'));
+}
+function shield(e) {
+    if (!on || xmasAllowed(e)) return false;
+    e.stopPropagation();
+    if (e.type === 'click' || e.type === 'contextmenu') e.preventDefault();
+    return true;
+}
 function localXY(e) {
     var r = root.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 function bind() {
+    // click/右键直接截断, 不让设置等任何元素响应
+    root.addEventListener('click', shield, true);
+    root.addEventListener('contextmenu', shield, true);
     root.addEventListener('pointerdown', function (e) {
-        if (!on || excluded(e) || modalOpen()) return;
+        if (!on || xmasAllowed(e)) return;
+        e.stopPropagation();
         var p = localXY(e);
         pointers.set(e.pointerId, p);
         if (pointers.size === 2) {
@@ -939,8 +955,9 @@ function bind() {
         lastPX = p.x; lastPY = p.y; rotVel = 0;
         downX = p.x; downY = p.y; downT = performance.now();
         playNext(p.x, p.y);
-    });
+    }, true);
     root.addEventListener('pointermove', function (e) {
+        if (on && !xmasAllowed(e)) e.stopPropagation();
         if (!on || !pointers.has(e.pointerId)) return;
         var p = localXY(e);
         pointers.set(e.pointerId, p);
@@ -965,11 +982,12 @@ function bind() {
             performance.now() - lastNoteT > 150) {
             playNext(p.x, p.y);
         }
-    });
+    }, true);
     function endPointer(e) {
+        if (on && !xmasAllowed(e)) e.stopPropagation();
         // 点击圣诞树 (没拖动、短按、落在树身椭圆内) -> 倒计时特效
         if (on && e.type === 'pointerup' && dragMoved < 10 &&
-            performance.now() - downT < 500 && !excluded(e) && !modalOpen()) {
+            performance.now() - downT < 500 && !xmasAllowed(e)) {
             var g = treeGeom();
             var ex = (downX - g.cx) / (g.size * 0.85);
             var ey = (downY - g.cy) / (g.size * 1.45);
@@ -979,22 +997,24 @@ function bind() {
         if (pointers.size < 2) pinchDist = 0;
         if (pointers.size === 0) dragging = false;
     }
-    root.addEventListener('pointerup', endPointer);
-    root.addEventListener('pointercancel', endPointer);
+    root.addEventListener('pointerup', endPointer, true);
+    root.addEventListener('pointercancel', endPointer, true);
     root.addEventListener('dblclick', function (e) {
-        if (!on || excluded(e) || modalOpen()) return;
+        if (!on || xmasAllowed(e)) return;
+        e.stopPropagation(); e.preventDefault();
         var p = localXY(e);
         launchFirework(p.x, true);
         if (ensureAudio()) [72, 76, 79, 84].forEach(function (m, i) {
             pianoNote(m, 0.42, audio.currentTime + i * 0.07);
         });
         showHint('🎆 圣诞快乐!');
-    });
+    }, true);
     root.addEventListener('wheel', function (e) {
-        if (!on || modalOpen() || excluded(e)) return;
+        if (!on || xmasAllowed(e)) return;
+        e.stopPropagation();
         e.preventDefault();
         zoomTarget = Math.max(0.6, Math.min(1.8, zoomTarget * (e.deltaY < 0 ? 1.08 : 0.93)));
-    }, { passive: false });
+    }, { passive: false, capture: true });
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && pure) setPure(false);
     });
@@ -1086,7 +1106,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.6.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '1.7.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
