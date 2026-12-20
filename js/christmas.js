@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.8.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.9.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -127,7 +127,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
 /* ---------- 状态 ---------- */
 var root = null, bg = null, fx = null, bctx = null, fctx = null;
-var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null, fsBtn = null, songBtn = null;
+var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null, countEl = null, fsBtn = null, songBtn = null, instBtn = null, songMenu = null;
 var sceneCanvas = null, stars = [];
 var on = false, pure = false, autoPlay = false;
 var W = 0, H = 0, DPR = 1;
@@ -276,62 +276,120 @@ function buildScene() {
     c.fillStyle = 'rgba(220,205,160,0.5)';
     c.beginPath(); c.arc(mx - mr * 0.3, my - mr * 0.2, mr * 0.18, 0, 6.29); c.fill();
     c.beginPath(); c.arc(mx + mr * 0.35, my + mr * 0.3, mr * 0.13, 0, 6.29); c.fill();
-    // 雪山两层
-    function mountains(baseY, amp, color, seed) {
-        c.fillStyle = color; c.beginPath(); c.moveTo(0, baseY);
-        for (x = 0; x <= W; x += W / 24) {
-            y = baseY - amp * (0.35 + 0.65 * Math.abs(Math.sin(x * 0.011 + seed) *
-                Math.cos(x * 0.004 + seed * 2)));
-            c.lineTo(x, y);
-        }
-        c.lineTo(W, baseY); c.closePath(); c.fill();
-    }
-    mountains(horizon, H * 0.34, '#16294d', 1.7);
-    mountains(horizon, H * 0.22, '#1d3560', 4.2);
-    // 松林两层 (远淡近深)
-    for (i = 0; i < 46; i++) {
-        x = (i / 46) * W + Math.sin(i * 37.7) * 14;
-        pine(c, x, horizon + 4, H * (0.10 + 0.05 * Math.abs(Math.sin(i * 12.3))), '#12263f');
-    }
-    // 雪地
-    var gnd = c.createLinearGradient(0, horizon, 0, H);
-    gnd.addColorStop(0, '#cfe4f7'); gnd.addColorStop(0.4, '#a9c8e8'); gnd.addColorStop(1, '#7fa8d4');
-    c.fillStyle = gnd; c.fillRect(0, horizon, W, H - horizon);
-    c.fillStyle = 'rgba(255,255,255,0.35)';
-    c.beginPath(); c.ellipse(W * 0.5, horizon + (H - horizon) * 0.35, W * 0.55, (H - horizon) * 0.4, 0, 0, 6.29); c.fill();
-    for (i = 0; i < 16; i++) {
-        var side = i < 8 ? i / 8 : (i - 8) / 8;
-        x = i < 8 ? side * W * 0.16 : W - side * W * 0.16;
-        pine(c, x, H * 0.998, H * (0.07 + 0.05 * Math.abs(Math.cos(i * 9.1))), '#0e2438');
-    }
-    // 小木屋 (暖窗 + 烟囱 + 积雪屋顶), 左下
-    var cw = Math.min(W, H) * 0.16, ch = cw * 0.62, cx0 = W * 0.045, cy0 = horizon - ch * 0.28;
-    c.fillStyle = 'rgba(70,110,160,0.35)';
-    c.beginPath(); c.ellipse(cx0 + cw / 2, cy0 + ch + 4, cw * 0.62, ch * 0.14, 0, 0, 6.29); c.fill();
-    c.fillStyle = '#4a2f22'; c.fillRect(cx0, cy0, cw, ch);
-    c.fillStyle = '#5d3a28';
-    for (i = 1; i < 4; i++) c.fillRect(cx0, cy0 + ch * i / 4, cw, 2);
-    c.fillStyle = '#3a241a';
-    c.beginPath(); c.moveTo(cx0 - cw * 0.12, cy0); c.lineTo(cx0 + cw / 2, cy0 - ch * 0.62);
-    c.lineTo(cx0 + cw * 1.12, cy0); c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(240,248,255,0.95)'; c.lineWidth = Math.max(3, cw * 0.05); c.lineCap = 'round';
-    c.beginPath(); c.moveTo(cx0 - cw * 0.12, cy0); c.lineTo(cx0 + cw / 2, cy0 - ch * 0.62);
-    c.lineTo(cx0 + cw * 1.12, cy0); c.stroke();
-    c.fillStyle = '#6b4a35'; c.fillRect(cx0 + cw * 0.68, cy0 - ch * 0.72, cw * 0.14, ch * 0.42);
-    c.fillStyle = '#ffd166';
-    c.shadowColor = '#ffb703'; c.shadowBlur = 18;
-    c.fillRect(cx0 + cw * 0.14, cy0 + ch * 0.28, cw * 0.24, ch * 0.34);
-    c.fillRect(cx0 + cw * 0.60, cy0 + ch * 0.28, cw * 0.24, ch * 0.34);
-    c.shadowBlur = 0;
-    c.strokeStyle = '#4a2f22'; c.lineWidth = 2;
-    c.strokeRect(cx0 + cw * 0.14, cy0 + ch * 0.28, cw * 0.24, ch * 0.34);
-    c.strokeRect(cx0 + cw * 0.60, cy0 + ch * 0.28, cw * 0.24, ch * 0.34);
     // 星星 (动态闪烁用坐标)
     stars = [];
     for (i = 0; i < (reduced ? 60 : 190); i++) stars.push({
         x: Math.random() * W, y: Math.random() * horizon * 0.85,
         r: 0.6 + Math.random() * 1.5, phase: Math.random() * 6.28,
         sp: 0.5 + Math.random() * 1.6
+    });
+}
+// 3D 世界: 松树环绕、木屋、雪地闪点, 全部三维投影
+var worldPines = [], groundSparkles = [];
+(function buildWorld() {
+    var i, a, r;
+    for (i = 0; i < 64; i++) {
+        a = (i / 64) * Math.PI * 2 + Math.sin(i * 37.7) * 0.08;
+        r = 2.5 + (i % 5) * 0.55 + Math.abs(Math.sin(i * 12.3)) * 0.5;
+        worldPines.push({ x: Math.cos(a) * r, z: Math.sin(a) * r,
+                          h: 0.55 + Math.abs(Math.sin(i * 9.1)) * 0.75 });
+    }
+    for (i = 0; i < 320; i++) {
+        a = Math.random() * Math.PI * 2; r = Math.sqrt(Math.random()) * 5.2;
+        groundSparkles.push({ x: Math.cos(a) * r, z: Math.sin(a) * r,
+                              phase: Math.random() * 6.28 });
+    }
+})();
+function projW(x, y, z, g) { return project({ x: x, y: y, z: z }, rotY, tiltX, g.cx, g.cy, g.size); }
+function drawScene3D(now) {
+    var g = treeGeom();
+    // 雪山剪影 (随旋转视差横移)
+    var horizon = H * 0.84, off = ((rotY * 90) % W + W) % W;
+    [[0.34, '#16294d', 1.7], [0.22, '#1d3560', 4.2]].forEach(function (layer) {
+        bctx.fillStyle = layer[1];
+        bctx.beginPath(); bctx.moveTo(-W, horizon);
+        for (var x = -W; x <= W * 2; x += W / 24) {
+            var xx = x - off;
+            var y = horizon - H * layer[0] * (0.35 + 0.65 * Math.abs(
+                Math.sin(xx * 0.011 + layer[2]) * Math.cos(xx * 0.004 + layer[2] * 2)));
+            bctx.lineTo(xx, y);
+        }
+        bctx.lineTo(W * 2, horizon); bctx.closePath(); bctx.fill();
+    });
+    // 雪地平面 (透视四边形)
+    var corners = [[-7, -1.58, -2.2], [7, -1.58, -2.2], [7, -1.58, 6], [-7, -1.58, 6]]
+        .map(function (c) { return projW(c[0], c[1], c[2], g); });
+    var gg = bctx.createLinearGradient(0, horizon, 0, H);
+    gg.addColorStop(0, '#b9d6f2'); gg.addColorStop(1, '#7fa8d4');
+    bctx.fillStyle = gg;
+    bctx.beginPath();
+    corners.forEach(function (c, i) { if (i === 0) bctx.moveTo(c[0], c[1]); else bctx.lineTo(c[0], c[1]); });
+    bctx.closePath(); bctx.fill();
+    // 雪地闪点
+    bctx.fillStyle = '#ffffff';
+    groundSparkles.forEach(function (sp) {
+        var pr = projW(sp.x, -1.57, sp.z, g);
+        if (pr[1] < horizon - 6 || pr[1] > H + 4) return;
+        bctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(now * 0.002 + sp.phase));
+        bctx.beginPath(); bctx.arc(pr[0], pr[1], Math.max(0.6, 1.6 * pr[2]), 0, 6.29); bctx.fill();
+    });
+    bctx.globalAlpha = 1;
+    // 松林 + 木屋按深度排序 (远先画)
+    var items = worldPines.map(function (t) {
+        var pr = projW(t.x, -1.58, t.z, g);
+        return { kind: 'pine', t: t, pr: pr };
+    });
+    var cabinPr = projW(-2.55, -1.58, 2.1, g);
+    items.push({ kind: 'cabin', pr: cabinPr });
+    items.sort(function (a, b) { return b.pr[3] - a.pr[3]; });
+    items.forEach(function (it) {
+        if (it.pr[1] < -40 || it.pr[1] > H + 60) return;
+        if (it.kind === 'pine') {
+            var hPx = it.t.h * g.size * it.pr[2];
+            var shade = Math.max(0.35, Math.min(1, (1.6 - it.pr[3]) / 3));
+            pine(bctx, it.pr[0], it.pr[1], hPx,
+                 'rgb(' + Math.round(14 * shade + 8) + ',' + Math.round(52 * shade + 16) + ',' +
+                 Math.round(44 * shade + 20) + ')');
+            // 树尖雪
+            bctx.fillStyle = 'rgba(240,248,255,0.8)';
+            bctx.beginPath();
+            bctx.arc(it.pr[0], it.pr[1] - hPx * 0.8, Math.max(1, hPx * 0.045), 0, 6.29);
+            bctx.fill();
+        } else {
+            drawCabin3D(g);
+        }
+    });
+}
+function drawCabin3D(g) {
+    // 木屋盒体: 前/侧面 + 屋顶棱, 暖窗
+    var x0 = -3.0, x1 = -2.1, y0 = -1.58, y1 = -1.02, z0 = 1.75, z1 = 2.45;
+    function P(x, y, z) { return projW(x, y, z, g); }
+    function poly(pts, fill) {
+        bctx.fillStyle = fill; bctx.beginPath();
+        pts.forEach(function (pt, i) { if (i === 0) bctx.moveTo(pt[0], pt[1]); else bctx.lineTo(pt[0], pt[1]); });
+        bctx.closePath(); bctx.fill();
+    }
+    poly([P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0)], '#3c2718'); // 侧面
+    poly([P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)], '#54371f'); // 正面
+    var ridgeY = y1 + 0.34, midX = (x0 + x1) / 2;
+    poly([P(x0 - 0.08, y1, z0 - 0.06), P(midX, ridgeY, z0 - 0.06), P(midX, ridgeY, z1 + 0.06), P(x0 - 0.08, y1, z1 + 0.06)], '#2e1d12');
+    poly([P(x1 + 0.08, y1, z0 - 0.06), P(midX, ridgeY, z0 - 0.06), P(midX, ridgeY, z1 + 0.06), P(x1 + 0.08, y1, z1 + 0.06)], '#402818');
+    // 屋顶积雪线
+    bctx.strokeStyle = 'rgba(240,248,255,0.95)';
+    bctx.lineWidth = Math.max(2, g.size * 0.012); bctx.lineCap = 'round';
+    [[P(x0 - 0.08, y1, z0 - 0.06), P(midX, ridgeY, z0 - 0.06)],
+     [P(midX, ridgeY, z0 - 0.06), P(x1 + 0.08, y1, z0 - 0.06)],
+     [P(midX, ridgeY, z0 - 0.06), P(midX, ridgeY, z1 + 0.06)]].forEach(function (ln) {
+        bctx.beginPath(); bctx.moveTo(ln[0][0], ln[0][1]); bctx.lineTo(ln[1][0], ln[1][1]); bctx.stroke();
+    });
+    // 暖窗
+    [[-2.82, -2.62], [-2.45, -2.25]].forEach(function (wx) {
+        var w = [P(wx[0], -1.38, z0 - 0.01), P(wx[1], -1.38, z0 - 0.01),
+                 P(wx[1], -1.16, z0 - 0.01), P(wx[0], -1.16, z0 - 0.01)];
+        bctx.save();
+        bctx.shadowColor = '#ffb703'; bctx.shadowBlur = 16;
+        poly(w, '#ffd166');
+        bctx.restore();
     });
 }
 function drawScene(now) {
@@ -369,6 +427,7 @@ function drawScene(now) {
         bctx.beginPath(); bctx.arc(st.x, st.y, st.r, 0, 6.29); bctx.fill();
     }
     bctx.globalAlpha = 1;
+    drawScene3D(now);
 }
 function drawTree(now) {
     bctx.clearRect(0, 0, W, H);
@@ -583,14 +642,39 @@ function ensureAudio() {
     master.connect(conv); conv.connect(wet); wet.connect(comp);
     return true;
 }
+var INSTRUMENTS = [
+    { name: '钢琴', icon: '🎹', partials: [[1, 1, 'triangle'], [2, 0.42, 'sine'], [3, 0.16, 'sine'], [4.01, 0.06, 'sine']],
+      attack: 0.003, decay: 2.1, bright: 3200 },
+    { name: '八音盒', icon: '🎐', partials: [[1, 0.9, 'sine'], [3.01, 0.35, 'sine'], [5.02, 0.12, 'sine']],
+      attack: 0.002, decay: 1.6, bright: 5200, octave: 12 },
+    { name: '铃铛', icon: '🔔', partials: [[1, 0.8, 'sine'], [2.76, 0.5, 'sine'], [5.4, 0.28, 'sine'], [8.9, 0.1, 'sine']],
+      attack: 0.002, decay: 2.8, bright: 6000 },
+    { name: '弦乐', icon: '🎻', partials: [[1, 0.85, 'sawtooth'], [2, 0.3, 'sawtooth'], [3, 0.12, 'sine']],
+      attack: 0.09, decay: 1.9, bright: 1900, vibrato: true },
+    { name: '管风琴', icon: '⛪', partials: [[1, 0.9, 'sine'], [2, 0.55, 'sine'], [3, 0.34, 'sine'], [4, 0.2, 'sine'], [6, 0.08, 'sine']],
+      attack: 0.04, decay: 2.6, bright: 2400 }
+];
+var instIdx = 0;
+function switchInstrument(i, announce) {
+    instIdx = ((i % INSTRUMENTS.length) + INSTRUMENTS.length) % INSTRUMENTS.length;
+    store('inst', String(instIdx));
+    if (instBtn) instBtn.textContent = INSTRUMENTS[instIdx].icon + ' ' + INSTRUMENTS[instIdx].name;
+    if (announce) {
+        showHint(INSTRUMENTS[instIdx].icon + ' 乐器: ' + INSTRUMENTS[instIdx].name);
+        if (ensureAudio()) [72, 76, 79].forEach(function (m, k) {
+            pianoNote(m, 0.4, audio.currentTime + k * 0.12, -0.4 + k * 0.4, 0.2);
+        });
+    }
+}
 function pianoNote(midi, velocity, when, panX, panY) {
     if (!ensureAudio()) return;
     var t = when || audio.currentTime;
-    var f = midiFreq(midi);
+    var inst = INSTRUMENTS[instIdx];
+    var f = midiFreq(midi + (inst.octave || 0));
     var out = audio.createGain();
     var filter = audio.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.value = 1800 + velocity * 3200;
+    filter.frequency.value = 1200 + velocity * inst.bright;
     out.connect(filter);
     // HRTF 空间声像: 点在哪, 声音就从哪来 (左右 + 高低)
     if (audio.createPanner) {
@@ -610,16 +694,21 @@ function pianoNote(midi, velocity, when, panX, panY) {
     } else filter.connect(master);
     // 钢琴式衰减包络
     out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(velocity, t + 0.003);
-    out.gain.exponentialRampToValueAtTime(velocity * 0.32, t + 0.35);
-    out.gain.exponentialRampToValueAtTime(0.0008, t + 2.1);
-    [[1, 1, 'triangle'], [2, 0.42, 'sine'], [3, 0.16, 'sine'], [4.01, 0.06, 'sine']]
-    .forEach(function (h) {
+    out.gain.linearRampToValueAtTime(velocity, t + inst.attack);
+    out.gain.exponentialRampToValueAtTime(velocity * 0.32, t + inst.attack + 0.35);
+    out.gain.exponentialRampToValueAtTime(0.0008, t + inst.decay);
+    inst.partials.forEach(function (h) {
         var o = audio.createOscillator();
         o.type = h[2]; o.frequency.value = f * h[0];
         var og = audio.createGain(); og.gain.value = h[1];
         o.connect(og); og.connect(out);
-        o.start(t); o.stop(t + 2.2);
+        if (inst.vibrato) {
+            var lfo = audio.createOscillator(); lfo.frequency.value = 5.2;
+            var lg = audio.createGain(); lg.gain.value = f * h[0] * 0.004;
+            lfo.connect(lg); lg.connect(o.frequency);
+            lfo.start(t + 0.12); lfo.stop(t + inst.decay + 0.1);
+        }
+        o.start(t); o.stop(t + inst.decay + 0.1);
     });
 }
 // 弹旋律第 idx 步 (含和弦/涟漪/音符字), velScale 控制强弱
@@ -977,6 +1066,7 @@ function bind() {
     root.addEventListener('pointerdown', function (e) {
         if (!on || xmasAllowed(e)) return;
         e.stopPropagation();
+        if (songMenu) songMenu.classList.remove('show');
         var p = localXY(e);
         pointers.set(e.pointerId, p);
         if (pointers.size === 2) {
@@ -1103,7 +1193,27 @@ function init() {
     songBtn = document.createElement('button');
     songBtn.type = 'button'; songBtn.className = 'xmas-chip';
     songBtn.textContent = '🎵 ' + SONGS[songIdx].name;
-    songBtn.addEventListener('click', function () { switchSong(songIdx + 1, true); });
+    songMenu = document.createElement('div'); songMenu.id = 'car-xmas-songs';
+    SONGS.forEach(function (sg, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'xmas-song-item';
+        b.textContent = '🎵 ' + sg.name;
+        b.addEventListener('click', function () {
+            switchSong(i, true);
+            songMenu.classList.remove('show');
+        });
+        songMenu.appendChild(b);
+    });
+    songBtn.addEventListener('click', function () {
+        Array.prototype.forEach.call(songMenu.children, function (b, i) {
+            b.classList.toggle('xmas-song-on', i === songIdx);
+        });
+        songMenu.classList.toggle('show');
+    });
+    instBtn = document.createElement('button');
+    instBtn.type = 'button'; instBtn.className = 'xmas-chip';
+    instBtn.textContent = INSTRUMENTS[instIdx].icon + ' ' + INSTRUMENTS[instIdx].name;
+    instBtn.addEventListener('click', function () { switchInstrument(instIdx + 1, true); });
     autoBtn = document.createElement('button');
     autoBtn.type = 'button'; autoBtn.className = 'xmas-chip';
     autoBtn.textContent = '🎹 自动演奏';
@@ -1123,11 +1233,14 @@ function init() {
     });
     countEl = document.createElement('div'); countEl.id = 'car-xmas-count';
     root.appendChild(countEl);
-    dock.appendChild(hintEl); dock.appendChild(songBtn); dock.appendChild(autoBtn);
+    dock.appendChild(songMenu);
+    dock.appendChild(hintEl); dock.appendChild(songBtn); dock.appendChild(instBtn); dock.appendChild(autoBtn);
     dock.appendChild(pureBtn); dock.appendChild(fsBtn); dock.appendChild(offBtn);
     root.appendChild(dock);
 
     bind();
+    var savedInst = parseInt(read('inst') || '0', 10);
+    if (savedInst > 0 && savedInst < INSTRUMENTS.length) switchInstrument(savedInst, false);
     var savedSong = parseInt(read('song') || '0', 10);
     if (savedSong > 0 && savedSong < SONGS.length) switchSong(savedSong, false);
     // 初始开关: URL 参数 > 手动选择 > 圣诞季自动开启
@@ -1140,7 +1253,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.8.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '1.9.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
