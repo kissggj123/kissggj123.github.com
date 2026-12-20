@@ -712,11 +712,52 @@
                         "right": "rgb(112,52,32)",
                         "rightRgb": "112,52,32"
                 }
+        },
+        {
+                "id": "purple_rabbit_et5t",
+                "name": "紫兔子 × Muse · 雪山日出",
+                "file": "wallpaper/purple-rabbit-et5t.min.b64",
+                "b64": true,
+                "parts": 7,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 826537,
+                "edgeColors": {
+                        "dominant": "rgb(152,137,148)",
+                        "dominantRgb": "152,137,148",
+                        "top": "rgb(99,110,146)",
+                        "topRgb": "99,110,146",
+                        "bottom": "rgb(113,100,116)",
+                        "bottomRgb": "113,100,116",
+                        "left": "rgb(119,125,152)",
+                        "leftRgb": "119,125,152",
+                        "right": "rgb(158,135,138)",
+                        "rightRgb": "158,135,138"
+                }
         }
 ];
 
+        // 默认壁纸: 紫兔子 × Muse · 雪山日出 (2026-12-20 用户指定)
+        const WP_DEFAULT_ID = 'purple_rabbit_et5t';
+        const WP_DEFAULT_MIGRATION = '2026-12-20-purple-rabbit-et5t';
         let allWallpapers = [...BUILTIN_WALLPAPERS];
-        let currentWallpaperIdx = 0;
+        let currentWallpaperIdx = Math.max(0, BUILTIN_WALLPAPERS.findIndex(w => w.id === WP_DEFAULT_ID));
+
+        // 一次性迁移: 旧版本存的序号在新版本首次启动时重置为新默认;
+        // 标记写入后不再干预, 用户之后手动选哪张都尊重其选择。
+        function applyDefaultWallpaperMigration() {
+            try {
+                if (localStorage.getItem('car_wp_default_migration') === WP_DEFAULT_MIGRATION) return false;
+                const idx = allWallpapers.findIndex(w => w.id === WP_DEFAULT_ID);
+                if (idx < 0) return false;
+                currentWallpaperIdx = idx;
+                localStorage.setItem('car_wp_current_idx', idx);
+                localStorage.setItem('car_wp_default_migration', WP_DEFAULT_MIGRATION);
+                return true;
+            } catch (e) { return false; }
+        }
         let displayTimer = null;
         let wallpaperTimer = null;
 
@@ -746,6 +787,7 @@
                     } else {
                         fallbackWallpapers();
                     }
+                    applyDefaultWallpaperMigration();
                     if (currentWallpaperIdx >= allWallpapers.length) currentWallpaperIdx = 0;
                     renderWallpaperUI();
                     applyCurrentWallpaper();
@@ -753,6 +795,7 @@
                 })
                 .catch(err => {
                     fallbackWallpapers();
+                    applyDefaultWallpaperMigration();
                     if (currentWallpaperIdx >= allWallpapers.length) currentWallpaperIdx = 0;
                     renderWallpaperUI();
                     applyCurrentWallpaper();

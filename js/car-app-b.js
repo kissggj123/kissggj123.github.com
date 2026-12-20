@@ -1231,6 +1231,7 @@
             // Load wallpapers & manifest
             const savedIdx = localStorage.getItem('car_wp_current_idx');
             if (savedIdx !== null) currentWallpaperIdx = parseInt(savedIdx, 10) || 0;
+            applyDefaultWallpaperMigration();
             applyWallpaperFit();
             applyCurrentWallpaper();
             fetchWallpaperManifest(false);
