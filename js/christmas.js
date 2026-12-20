@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v3.3.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v3.4.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -1087,30 +1087,37 @@ function drumPattern(step, t) {
     // Remix 融合律动: 16 分音符 / 4 小节循环
     // 四底鼓 + 反拍开镲 + 军鼓叠拍手 + 贝斯线 + 圣诞铃 + 加花崩镲
     var s16 = step % 16, bar = Math.floor(step / 16) % 4;
+    // 与歌曲配合: 乐句=16 步旋律=4 小节鼓, 贝斯根音跟当前和弦
+    var phrase = Math.floor(step / 64);
+    var totalPhrases = Math.max(1, Math.ceil(MELODY.length / 16));
+    var chordStep = MELODY[Math.min(MELODY.length - 1, phrase * 16)];
+    var root = (chordStep && chordStep.chord) ? chordStep.chord[0] - 12 : 36;
+    // 强度编排: 自动演奏首乐句轻入, 次乐句加军鼓贝斯, 之后全开 Remix
+    var level = autoPlay ? Math.min(2, phrase) : 2;
+    if (phrase >= totalPhrases - 1) level = 2;
     if (s16 % 4 === 0) drumHit('kick', t, 1.0);
     if (bar === 3 && s16 === 14) drumHit('kick', t, 0.8);
-    if (s16 === 4 || s16 === 12) {
+    if (level >= 1 && (s16 === 4 || s16 === 12)) {
         drumHit('snare', t, 0.62);
         drumHit('clap', t, 0.5);
         drumHit('clap', t + 0.018, 0.35);
     }
-    if (s16 % 4 === 2) drumHit('openhat', t, 0.34);
+    if (level >= 2 && s16 % 4 === 2) drumHit('openhat', t, 0.34);
     else drumHit('hat', t, s16 % 2 === 0 ? 0.16 : 0.26);
     if (s16 % 8 === 0) drumHit('bell', t, 0.42);
     // 贝斯线: C-G-Am-F 根音律动 (反拍切分)
-    var roots = [36, 43, 45, 41];
     var bassSteps = [0, 3, 6, 8, 11, 14];
-    if (bassSteps.indexOf(s16) >= 0) {
-        bassNote(roots[bar] + (s16 === 14 ? 12 : 0), t, s16 % 4 === 0 ? 0.34 : 0.42);
+    if (level >= 1 && bassSteps.indexOf(s16) >= 0) {
+        bassNote(root + (s16 === 14 ? 12 : 0), t, s16 % 4 === 0 ? 0.34 : 0.42);
     }
     // 第 4 小节加花: 通鼓滚奏 + 崩镲收尾
-    if (bar === 3 && s16 >= 12) drumHit('tom', t, 0.35 + (s16 - 12) * 0.14);
-    if (bar === 0 && s16 === 0 && step > 0) drumHit('crash', t, 0.4);
+    if (level >= 2 && bar === 3 && s16 >= 12) drumHit('tom', t, 0.35 + (s16 - 12) * 0.14);
+    if (bar === 0 && s16 === 0 && step > 0 && level >= 1) drumHit('crash', t, 0.4);
 }
 function startDrums() {
     lastPlayT = performance.now();
     if (!drumsOn || drumTimer || !ensureAudio()) return;
-    drumStep = 0;
+    drumStep = noteIdx * 4; // 与旋律步进对齐 (1 旋律步 = 4 个 16 分)
     drumNextT = audio.currentTime + 0.06;
     drumTimer = setInterval(function () {
         if (!on || !drumsOn) { stopDrums(); return; }
@@ -1328,8 +1335,10 @@ function setAutoPlay(v) {
         autoBtn.textContent = v ? '⏸ 停止演奏' : '🎹 自动演奏';
     }
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    if (!v && performance.now() - lastPlayT > 3000) stopDrums();
     if (v) {
         ensureAudio();
+        startDrums(); // 自动演奏自动带鼓, 首乐句轻入再全开
         var step = function () {
             if (!on || !autoPlay) return;
             var g = treeGeom();
@@ -1770,7 +1779,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '3.3.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '3.4.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
