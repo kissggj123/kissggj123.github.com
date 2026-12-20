@@ -1043,6 +1043,28 @@
             if (topBtn) topBtn.style.color = enabled ? 'var(--car-accent)' : '';
         }
 
+        // --- Widget Layout / Style (小组件布局与样式, 2026-12-20) ---
+        // left-glass: 小组件收拢左侧+毛玻璃(默认, 不挡壁纸右侧主体)
+        // right-glass: 原左右分栏+毛玻璃; classic: 原布局原样式
+        function applyWidgetLayout(mode) {
+            if (['left-glass', 'right-glass', 'classic'].indexOf(mode) < 0) mode = 'left-glass';
+            const root = document.getElementById('car-root');
+            if (root) {
+                root.classList.toggle('car-widgets-left', mode === 'left-glass');
+                root.classList.toggle('car-widgets-glass', mode !== 'classic');
+            }
+            document.querySelectorAll('.wp-widget-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.id === 'wp-widget-' + mode);
+            });
+            return mode;
+        }
+
+        function setWidgetLayout(mode) {
+            mode = applyWidgetLayout(mode);
+            localStorage.setItem('car_wp_widget_layout', mode);
+            showToast(mode === 'left-glass' ? '🪟 小组件: 左侧玻璃' : (mode === 'right-glass' ? '✨ 小组件: 原布局玻璃' : '🚗 小组件: 经典原样'));
+        }
+
         // --- Smart Cockpit Display Geometry Engine ---
         let _geometryObserver = null;
         let _geometryRaf = null;
@@ -1249,6 +1271,7 @@
             const urlParams = new URLSearchParams(location.search);
             const initMin = urlParams.get('minimalist') === '1' || localStorage.getItem('car_minimalist_mode') === 'true';
             applyMinimalistMode(initMin);
+            applyWidgetLayout(localStorage.getItem('car_wp_widget_layout') || 'left-glass');
 
             // Initialize Smart Cockpit Display Geometry Engine (Circular OLED, Ultrawide, Curved)
             initGeometryObserver();

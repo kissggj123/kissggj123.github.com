@@ -2832,3 +2832,41 @@
                 font-size: 1.1rem !important;
             }
         }
+
+        /* === 小组件布局与样式 (2026-12-20): 左侧收拢 + 玻璃半透明 === */
+        /* 左侧: hero 与小组件同列靠左, 右半边留给壁纸主体 (兔子与车) */
+        .car-widgets-left .car-main-grid {
+            grid-template-columns: minmax(330px, 44%) 1fr;
+            grid-template-rows: auto 1fr;
+            align-content: start;
+        }
+        .car-widgets-left .car-hero-col { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+        .car-widgets-left .car-side-col {
+            grid-column: 1; grid-row: 2;
+            height: auto; max-height: none;
+            justify-content: flex-start;
+            margin-top: .75rem;
+        }
+        .car-widgets-left .car-digital-clock { font-size: clamp(2.2rem, 4.2vw, 4rem); }
+        .car-widgets-left .car-widget-card { padding: .7rem 1rem; }
+        .car-widgets-left .car-milestone-scroller { max-height: clamp(70px, 16vh, 120px); }
+        /* 玻璃: 半透明暖调毛玻璃 + 细描边, 贴合雪山日出壁纸 */
+        .car-widgets-glass .car-widget-card,
+        .car-widgets-glass .car-hero-card {
+            background: linear-gradient(145deg, rgba(255, 244, 230, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%), rgba(34, 30, 46, 0.30);
+            border: 1px solid rgba(255, 236, 214, 0.38);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+            box-shadow: 0 14px 36px rgba(20, 14, 30, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .car-widgets-glass .car-widget-card:hover,
+        .car-widgets-glass .car-hero-card:hover {
+            border-color: rgba(255, 224, 188, 0.55);
+            box-shadow: 0 16px 40px rgba(20, 14, 30, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 22px rgba(255, 196, 140, 0.18);
+        }
+        /* 竖屏: 左侧版退回单列全宽, 不裁切 */
+        @media (orientation: portrait) and (max-width: 900px) {
+            .car-widgets-left .car-main-grid { grid-template-columns: 1fr; }
+            .car-widgets-left .car-hero-col,
+            .car-widgets-left .car-side-col { grid-column: 1; }
+        }
