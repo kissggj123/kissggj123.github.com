@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.7.1 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.8.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -641,6 +641,7 @@ function playStep(idx, x, y, velScale) {
     rotVel += 0.012;
 }
 function switchSong(i, announce) {
+    clearQueue();
     songIdx = ((i % SONGS.length) + SONGS.length) % SONGS.length;
     MELODY = SONGS[songIdx].steps;
     noteIdx = 0; userPlayed = false;
@@ -660,35 +661,65 @@ function songDone() {
 }
 // 停顿自动补全: 弹到一半停下 3.2 秒, 自动把这一句 (16 步) 剩余音补完,
 // 停在句界等用户接着点下一句; 用户一出手立即接管
+/* ---------- 音乐队列: 所有音排队按节拍出, 连点不打断 ---------- */
+var noteQueue = [], queueTimer = null, songEnding = false;
+function queueInterval() {
+    // 队列越长出音越快, 跟上连点手速, 但不乱叠
+    var base = SONGS[songIdx].stepMs * 0.52;
+    if (noteQueue.length > 10) return 105;
+    if (noteQueue.length > 6) return 140;
+    if (noteQueue.length > 3) return Math.min(base, 180);
+    return base;
+}
+function pumpQueue() {
+    if (queueTimer || !noteQueue.length) return;
+    var item = noteQueue.shift();
+    if (on) playStep(item.idx, item.x, item.y, item.vel);
+    if (noteQueue.length) {
+        queueTimer = setTimeout(function () {
+            queueTimer = null; pumpQueue();
+        }, queueInterval());
+    } else if (songEnding) {
+        songEnding = false;
+        setTimeout(function () { if (on) songDone(); }, 320);
+    }
+}
+function enqueueNotes(list) {
+    list.forEach(function (n) { noteQueue.push(n); });
+    pumpQueue();
+}
+function clearQueue() {
+    noteQueue = []; songEnding = false;
+    if (queueTimer) { clearTimeout(queueTimer); queueTimer = null; }
+}
+// 停顿自动补全: 停 3.2 秒把这一句剩余音排进队列补完;
+// 用户连点只是往队列后面排, 不打断正在补的音
 function armIdleFill() {
     clearTimeout(idleTimer);
     if (!userPlayed || autoPlay) return;
     idleTimer = setTimeout(function () {
         if (!on || autoPlay || noteIdx === 0 || noteIdx % 16 === 0) return;
-        var token = ++idleToken;
         var phraseEnd = Math.min(MELODY.length, Math.ceil((noteIdx + 1) / 16) * 16);
-        showHint('🎹 自动补全这一句…');
-        var step = function () {
-            if (!on || token !== idleToken) return;
-            while (noteIdx < phraseEnd && MELODY[noteIdx].midi <= 0) noteIdx++;
-            if (noteIdx >= phraseEnd) {
-                if (noteIdx >= MELODY.length) songDone();
-                else showHint('🎹 这一句补全啦 · 点屏幕继续下一句');
-                return;
-            }
-            var g = treeGeom();
-            playStep(noteIdx, g.cx + (Math.random() - 0.5) * g.size,
-                     g.cy + (Math.random() - 0.5) * g.size, 0.62);
+        var g = treeGeom(), list = [];
+        while (noteIdx < phraseEnd) {
+            if (MELODY[noteIdx].midi > 0) list.push({
+                idx: noteIdx,
+                x: g.cx + (Math.random() - 0.5) * g.size,
+                y: g.cy + (Math.random() - 0.5) * g.size, vel: 0.62
+            });
             noteIdx++;
-            idleTimer = setTimeout(step, 380);
-        };
-        step();
+        }
+        if (list.length) {
+            showHint('🎹 自动补全这一句…');
+            enqueueNotes(list);
+        }
+        if (noteIdx >= MELODY.length) songEnding = true;
+        else armIdleFill();
     }, 3200);
 }
-// 自由弹奏: 点的位置决定想弹的音 (横向 8 音区), 跳过的音节自动用
-// 小琶音补上再落到目标音; 点的音不在附近则吸附到下一个音, 永不弹错
+// 自由弹奏: 点的位置决定想弹的音 (横向 8 音区), 跳过的音节排进
+// 队列自动补上再落到目标音; 点的音不在附近则吸附下一个音, 永不弹错
 function playNext(x, y, fromAuto) {
-    idleToken++;                       // 用户/自动出手, 取消停顿补句 (已排的补音不取消, 连点不丢音)
     clearTimeout(idleTimer);
     if (!fromAuto) userPlayed = true;
     lastNoteX = x; lastNoteT = performance.now();
@@ -698,22 +729,19 @@ function playNext(x, y, fromAuto) {
         : zonePitchClass(x, W);
     var found = findTarget(noteIdx, pc);
     var fill = found.fill, target = found.target;
-    if (target < 0) { songDone(); return; }
-    fill.forEach(function (idx, i) {
-        setTimeout(function () { if (on) playStep(idx, x, y, 0.45); }, i * 90);
-    });
-    var delay = fill.length * 90;
-    if (delay === 0) playStep(target, x, y, 1);
-    else setTimeout(function () { if (on) playStep(target, x, y, 1); }, delay);
+    if (target < 0) { songEnding = true; pumpQueue(); return; }
+    var list = fill.map(function (idx) { return { idx: idx, x: x, y: y, vel: 0.5 }; });
+    list.push({ idx: target, x: x, y: y, vel: 1 });
+    enqueueNotes(list);
     noteIdx = target + 1;
     var restOnly = true;
     for (var ri = noteIdx; ri < MELODY.length; ri++) if (MELODY[ri].midi > 0) restOnly = false;
     if (noteIdx >= MELODY.length || restOnly) {
-        setTimeout(function () { if (on) songDone(); }, delay + 60);
+        songEnding = true;
     } else {
         showHint(fill.length
-            ? '🎹 缺失的 ' + fill.length + ' 个音已自动补上 · ' + noteIdx + '/' + MELODY.length
-            : '🎹《' + SONGS[songIdx].name + '》' + noteIdx + '/' + MELODY.length + ' · 随便点/划, 缺音自动补');
+            ? '🎹 缺失的 ' + fill.length + ' 个音已排队补上 · ' + noteIdx + '/' + MELODY.length
+            : '🎹《' + SONGS[songIdx].name + '》' + noteIdx + '/' + MELODY.length + ' · 随便连点, 排队出音不打断');
         armIdleFill();
     }
 }
@@ -858,7 +886,7 @@ function setOn(v, save) {
                       : '🎄 拖动转树 · 点屏幕弹钢琴 · 双击放烟花');
     } else {
         cancelAnimationFrame(raf);
-        idleToken++; clearTimeout(idleTimer);
+        clearQueue(); clearTimeout(idleTimer);
         setAutoPlay(false);
         setPure(false);
         rockets = []; sparks = []; ripples = []; notesFx = [];
@@ -1112,7 +1140,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.7.1', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '1.8.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
