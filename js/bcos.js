@@ -149,6 +149,20 @@ const Loader = {
     },
     /** 网络强刷取文本 (绕过缓存, 用于检查更新) */
     text(url) { return _fetchText(url, true); },
+    /** 圣诞模式只加载圣诞元素: URL ?christmas=1 / 手动开启 / 圣诞季默认,
+        且用户没有切回显示锁屏元素 (pure=0) 时, 只加载 christmas 模块 */
+    christmasOnly() {
+        try {
+            const q = new URLSearchParams(location.search).get('christmas');
+            if (q === '0') return false;
+            if (localStorage.getItem('bcos.christmas.pure') === '0') return false;
+            const on = localStorage.getItem('bcos.christmas.on');
+            if (q === '1' || on === '1') return true;
+            if (on === '0') return false;
+            const d = new Date();
+            return d.getMonth() === 11 && d.getDate() <= 26;
+        } catch (e) { return false; }
+    },
     /** 从注册表引导整个系统 (动态模式主入口; 支持页面分节: modules.json pages 按 pathname 匹配) */
     bootFromRegistry() {
         return _fetchText(REGISTRY_URL).then(function(txt) {
@@ -164,6 +178,15 @@ const Loader = {
                 cssKey = pc.cssOrder || cssKey;
                 reg._pageCfg = pc;
                 console.log('[BCOS.loader] 页面分节:', pageKey, '→', jsKey + '/' + cssKey);
+            }
+            // 圣诞模式: 只加载圣诞元素, 车机模块/样式一概不加载;
+            // 切回锁屏时 christmas 模块再调 bootFromRegistry 补加载其余部分
+            if ((pageKey === 'index.html' || pageKey === 'car.html') &&
+                reg.christmasLoadOrder && Loader.christmasOnly()) {
+                jsKey = 'christmasLoadOrder'; cssKey = 'christmasCssOrder';
+                window.__BCOS_CHRISTMAS_ONLY__ = true;
+                document.documentElement.classList.add('bcos-christmas-only');
+                console.log('[BCOS.loader] 🎄 圣诞模式: 只加载圣诞元素');
             }
             // 预登记所有模块
             Object.keys(reg.modules).forEach(function(k) { ModuleRegistry.record(k, reg.modules[k]); });

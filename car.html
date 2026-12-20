@@ -26,8 +26,30 @@
     <link rel="apple-touch-icon" href="./icon/512.png">
     <link rel="apple-touch-icon" sizes="192x192" href="./icon/192.png">
     <title>🚗 兔可可车机锁屏 · BCOS Cockpit Screen</title>
-    <!-- v9.1.0: 内联样式已抽取为 car.css (模块化, 支持热更新) -->
-    <link rel="stylesheet" href="./car.css">
+    <!-- 圣诞模式只加载圣诞元素: 首帧判定, 圣诞模式不加载 car.css 且不渲染锁屏元素 -->
+    <script>
+        (function () {
+            try {
+                var q = new URLSearchParams(location.search).get('christmas');
+                var on = localStorage.getItem('bcos.christmas.on');
+                var pure = localStorage.getItem('bcos.christmas.pure');
+                var d = new Date();
+                var season = d.getMonth() === 11 && d.getDate() <= 26;
+                var xmasOnly = q !== '0' && pure !== '0' &&
+                    (q === '1' || on === '1' || (on !== '0' && season));
+                if (xmasOnly) {
+                    document.documentElement.classList.add('bcos-christmas-only');
+                    document.write('<style>html.bcos-christmas-only body{background:#050811;margin:0}' +
+                        'html.bcos-christmas-only .car-content-layer,' +
+                        'html.bcos-christmas-only .car-modal-overlay{display:none!important}</style>');
+                } else {
+                    document.write('<link rel="stylesheet" href="./car.css">');
+                }
+            } catch (e) {
+                document.write('<link rel="stylesheet" href="./car.css">');
+            }
+        })();
+    </script>
     <script src="./js/bcos.js"></script>
     <script src="./js/bcos-pkg.js"></script>
 </head>

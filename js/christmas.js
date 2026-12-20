@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.2.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.3.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -585,6 +585,24 @@ function setOn(v, save) {
         if (fctx) fctx.clearRect(0, 0, W, H);
     }
 }
+var fullLoaded = false;
+// 圣诞只加载模式切回锁屏: 动态补加载车机模块/样式 (不刷新页面)
+function ensureFullLoad() {
+    if (!window.__BCOS_CHRISTMAS_ONLY__ || fullLoaded) return Promise.resolve();
+    fullLoaded = true;
+    showHint('👁 正在加载锁屏元素…');
+    return BCOS.loader.bootFromRegistry().then(function () {
+        document.documentElement.classList.remove('bcos-christmas-only');
+        window.__BCOS_CHRISTMAS_ONLY__ = false;
+        try { document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true })); } catch (e) {}
+        showHint('👁 锁屏元素已回来 · 圣诞树作背景');
+    }).catch(function (e) {
+        fullLoaded = false;
+        console.error('[Christmas] 补加载锁屏失败:', e);
+        showHint('⚠️ 锁屏元素加载失败, 检查网络后再点一次');
+        setPure(true, false);
+    });
+}
 function setPure(v, save) {
     pure = v;
     root.classList.toggle('car-xmas-pure', v);
@@ -717,7 +735,10 @@ function init() {
     pureBtn = document.createElement('button');
     pureBtn.type = 'button'; pureBtn.className = 'xmas-chip';
     pureBtn.textContent = '🎄 隐藏元素 · 纯享';
-    pureBtn.addEventListener('click', function () { setPure(!pure); });
+    pureBtn.addEventListener('click', function () {
+        setPure(!pure);
+        if (!pure) ensureFullLoad();
+    });
     autoBtn = document.createElement('button');
     autoBtn.type = 'button'; autoBtn.className = 'xmas-chip';
     autoBtn.textContent = '🎹 自动演奏';
@@ -725,7 +746,10 @@ function init() {
     offBtn = document.createElement('button');
     offBtn.type = 'button'; offBtn.className = 'xmas-chip';
     offBtn.textContent = '✕ 关闭圣诞';
-    offBtn.addEventListener('click', function () { setOn(false, true); });
+    offBtn.addEventListener('click', function () {
+        setOn(false, true);
+        ensureFullLoad();
+    });
     dock.appendChild(hintEl); dock.appendChild(autoBtn);
     dock.appendChild(pureBtn); dock.appendChild(offBtn);
     root.appendChild(dock);
@@ -741,7 +765,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.2.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '1.3.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
