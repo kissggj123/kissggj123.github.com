@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.0.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.1.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -52,9 +52,33 @@ function project(p, rotY, tiltX, cx, cy, size) {
     var s = 3.4 / (3.4 + z2);
     return [cx + x * size * s, cy - y * size * s, s, z2];
 }
+// 自由弹奏: 屏幕横向分 8 个音区 (C D E F G A B C), 点哪区就是想弹哪个音
+var ZONE_PC = [0, 2, 4, 5, 7, 9, 11, 0];
+function zonePitchClass(x, width) {
+    var i = Math.floor(Math.max(0, Math.min(0.999, x / Math.max(1, width))) * 8);
+    return ZONE_PC[i];
+}
+// 在旋律接下来最多跳过 4 个音的范围内找目标音; 找到则中间的音为
+// 「缺失音节」待自动补全, 找不到则吸附到下一个音 (永远不会弹错)
+function findTarget(fromIdx, pc) {
+    var fill = [], i = fromIdx;
+    while (i < MELODY.length && fill.length <= 4) {
+        if (MELODY[i].midi !== 0) {
+            if (MELODY[i].midi % 12 === pc) return { target: i, fill: fill };
+            fill.push(i);
+        }
+        i++;
+    }
+    // 吸附: 下一个非休止音
+    i = fromIdx;
+    while (i < MELODY.length && MELODY[i].midi === 0) i++;
+    if (i >= MELODY.length) return { target: -1, fill: [] }; // 只剩休止, 曲终
+    return { target: i, fill: [] };
+}
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = { MELODY: MELODY, noteName: noteName, midiFreq: midiFreq,
-                       inSeason: inSeason, project: project };
+                       inSeason: inSeason, project: project,
+                       zonePitchClass: zonePitchClass, findTarget: findTarget };
     return;
 }
 
@@ -67,6 +91,8 @@ var rotY = 0.6, rotVel = 0, tiltX = 0.30, zoom = 1, zoomTarget = 1;
 var dragging = false, dragMoved = 0, lastPX = 0, lastPY = 0;
 var pointers = new Map(), pinchDist = 0;
 var noteIdx = 0, audio = null, master = null, autoTimer = null;
+var idleTimer = null, fillToken = 0, userPlayed = false;
+var lastNoteX = -999, lastNoteT = 0;
 var snow = [], rockets = [], sparks = [], ripples = [], notesFx = [];
 var nextFirework = 0, raf = 0, lastT = 0, hintTimer = 0;
 var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -390,32 +416,86 @@ function pianoNote(midi, velocity, when) {
         o.start(t); o.stop(t + 2.2);
     });
 }
-function playNext(x, y) {
-    // 跳过休止, 保证每一下都有音
-    var guard = 0;
-    while (MELODY[noteIdx].midi === 0 && guard++ < MELODY.length) {
-        noteIdx = (noteIdx + 1) % MELODY.length;
-    }
-    var item = MELODY[noteIdx];
-    var vel = 0.5 + 0.4 * (1 - Math.max(0, Math.min(1, y / Math.max(1, H))));
+// 弹旋律第 idx 步 (含和弦/涟漪/音符字), velScale 控制强弱
+function playStep(idx, x, y, velScale) {
+    var item = MELODY[idx];
+    if (!item || item.midi === 0) return;
+    var vel = (0.5 + 0.4 * (1 - Math.max(0, Math.min(1, y / Math.max(1, H))))) * (velScale || 1);
     pianoNote(item.midi + 12, vel);              // 旋律高八度, 清亮
     if (item.chord) item.chord.forEach(function (m, i) {
-        pianoNote(m, 0.20, audio ? audio.currentTime + i * 0.045 : 0);
+        pianoNote(m, 0.20 * (velScale || 1), audio ? audio.currentTime + i * 0.045 : 0);
     });
     ripples.push({ x: x, y: y, r: 6, a: 0.85, color: '#ffd166' });
     notesFx.push({ x: x, y: y - 14, a: 1, size: 20 + Math.random() * 10,
                    text: '♪ ' + noteName(item.midi + 12), phase: Math.random() * 6.28 });
-    noteIdx++;
-    if (noteIdx >= MELODY.length) {
-        noteIdx = 0;
-        showHint('🎉 一首《铃儿响叮当》弹完啦, 再点从头来');
-        launchFirework(W * 0.3, true); launchFirework(W * 0.7, true);
-        setTimeout(function () { if (on) launchFirework(W * 0.5, true); }, 450);
-    } else {
-        showHint('🎹《铃儿响叮当》' + noteIdx + '/' + MELODY.length + ' · 随便点, 都是音乐');
-    }
-    // 彩灯随音闪一下: 给树一个旋转小冲量
     rotVel += 0.012;
+}
+function songDone() {
+    noteIdx = 0;
+    showHint('🎉 一首《铃儿响叮当》弹完啦, 再点从头来');
+    launchFirework(W * 0.3, true); launchFirework(W * 0.7, true);
+    setTimeout(function () { if (on) launchFirework(W * 0.5, true); }, 450);
+}
+// 停顿自动补全: 弹到一半停下 3.2 秒, 自动把这一句 (16 步) 剩余音补完,
+// 停在句界等用户接着点下一句; 用户一出手立即接管
+function armIdleFill() {
+    clearTimeout(idleTimer);
+    if (!userPlayed || autoPlay) return;
+    idleTimer = setTimeout(function () {
+        if (!on || autoPlay || noteIdx === 0 || noteIdx % 16 === 0) return;
+        var token = ++fillToken;
+        var phraseEnd = Math.min(MELODY.length, Math.ceil((noteIdx + 1) / 16) * 16);
+        showHint('🎹 自动补全这一句…');
+        var step = function () {
+            if (!on || token !== fillToken) return;
+            while (noteIdx < phraseEnd && MELODY[noteIdx].midi === 0) noteIdx++;
+            if (noteIdx >= phraseEnd) {
+                if (noteIdx >= MELODY.length) songDone();
+                else showHint('🎹 这一句补全啦 · 点屏幕继续下一句');
+                return;
+            }
+            var g = treeGeom();
+            playStep(noteIdx, g.cx + (Math.random() - 0.5) * g.size,
+                     g.cy + (Math.random() - 0.5) * g.size, 0.62);
+            noteIdx++;
+            idleTimer = setTimeout(step, 380);
+        };
+        step();
+    }, 3200);
+}
+// 自由弹奏: 点的位置决定想弹的音 (横向 8 音区), 跳过的音节自动用
+// 小琶音补上再落到目标音; 点的音不在附近则吸附到下一个音, 永不弹错
+function playNext(x, y, fromAuto) {
+    fillToken++;                       // 用户/自动出手, 取消进行中的补全
+    clearTimeout(idleTimer);
+    if (!fromAuto) userPlayed = true;
+    lastNoteX = x; lastNoteT = performance.now();
+    var pc = zonePitchClass(x, W);
+    var found = findTarget(noteIdx, pc);
+    var fill = found.fill, target = found.target;
+    if (target < 0) { songDone(); return; }
+    var token = fillToken;
+    fill.forEach(function (idx, i) {
+        setTimeout(function () {
+            if (on && token === fillToken) playStep(idx, x, y, 0.45);
+        }, i * 90);
+    });
+    var delay = fill.length * 90;
+    if (delay === 0) playStep(target, x, y, 1);
+    else setTimeout(function () {
+        if (on && token === fillToken) playStep(target, x, y, 1);
+    }, delay);
+    noteIdx = target + 1;
+    var restOnly = true;
+    for (var ri = noteIdx; ri < MELODY.length; ri++) if (MELODY[ri].midi !== 0) restOnly = false;
+    if (noteIdx >= MELODY.length || restOnly) {
+        setTimeout(function () { if (on) songDone(); }, delay + 60);
+    } else {
+        showHint(fill.length
+            ? '🎹 缺失的 ' + fill.length + ' 个音已自动补上 · ' + noteIdx + '/' + MELODY.length
+            : '🎹《铃儿响叮当》' + noteIdx + '/' + MELODY.length + ' · 随便点/划, 缺音自动补');
+        armIdleFill();
+    }
 }
 function setAutoPlay(v) {
     autoPlay = v;
@@ -430,7 +510,7 @@ function setAutoPlay(v) {
             if (!on || !autoPlay) return;
             var g = treeGeom();
             playNext(g.cx + (Math.random() - 0.5) * g.size * 1.4,
-                     g.cy + (Math.random() - 0.5) * g.size * 1.6);
+                     g.cy + (Math.random() - 0.5) * g.size * 1.6, true);
         };
         step();
         autoTimer = setInterval(step, 430);
@@ -495,6 +575,7 @@ function setOn(v, save) {
         showHint('🎄 拖动转树 · 点屏幕弹钢琴 · 双击放烟花');
     } else {
         cancelAnimationFrame(raf);
+        fillToken++; clearTimeout(idleTimer);
         setAutoPlay(false);
         setPure(false);
         rockets = []; sparks = []; ripples = []; notesFx = [];
@@ -558,6 +639,11 @@ function bind() {
         rotY += dx * 0.009;
         rotVel = dx * 0.0009;
         tiltX = Math.max(0.04, Math.min(0.78, tiltX + dy * 0.003));
+        // 划屏幕刮奏: 横向划过一个音区就出一个音 (缺音同样自动补)
+        if (Math.abs(p.x - lastNoteX) > Math.max(56, W / 14) &&
+            performance.now() - lastNoteT > 150) {
+            playNext(p.x, p.y);
+        }
     });
     function endPointer(e) {
         pointers.delete(e.pointerId);
@@ -646,7 +732,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.0.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/点屏钢琴',
+                version: '1.1.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全)',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
