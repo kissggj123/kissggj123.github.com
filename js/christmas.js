@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v1.1.0 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v1.2.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -84,14 +84,14 @@ if (typeof module !== 'undefined' && module.exports) {
 
 /* ---------- 状态 ---------- */
 var root = null, bg = null, fx = null, bctx = null, fctx = null;
-var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null;
+var btn = null, dock = null, hintEl = null, pureBtn = null, autoBtn = null, offBtn = null;
 var on = false, pure = false, autoPlay = false;
 var W = 0, H = 0, DPR = 1;
 var rotY = 0.6, rotVel = 0, tiltX = 0.30, zoom = 1, zoomTarget = 1;
 var dragging = false, dragMoved = 0, lastPX = 0, lastPY = 0;
 var pointers = new Map(), pinchDist = 0;
 var noteIdx = 0, audio = null, master = null, autoTimer = null;
-var idleTimer = null, fillToken = 0, userPlayed = false;
+var idleTimer = null, idleToken = 0, userPlayed = false;
 var lastNoteX = -999, lastNoteT = 0;
 var snow = [], rockets = [], sparks = [], ripples = [], notesFx = [];
 var nextFirework = 0, raf = 0, lastT = 0, hintTimer = 0;
@@ -178,12 +178,13 @@ function glowSprite(color) {
 }
 
 /* ---------- 绘制: 背景树 ---------- */
+var pureScale = 1;
 function treeGeom() {
     var landscape = W >= H;
     return {
-        cx: W * (landscape ? 0.52 : 0.5),
+        cx: W * (pure ? 0.5 : (landscape ? 0.52 : 0.5)),
         cy: H * 0.50,
-        size: Math.min(W, H) * 0.30 * zoom
+        size: Math.min(W, H) * 0.30 * zoom * pureScale
     };
 }
 function drawStar(x, y, r, rot, alpha) {
@@ -443,11 +444,11 @@ function armIdleFill() {
     if (!userPlayed || autoPlay) return;
     idleTimer = setTimeout(function () {
         if (!on || autoPlay || noteIdx === 0 || noteIdx % 16 === 0) return;
-        var token = ++fillToken;
+        var token = ++idleToken;
         var phraseEnd = Math.min(MELODY.length, Math.ceil((noteIdx + 1) / 16) * 16);
         showHint('🎹 自动补全这一句…');
         var step = function () {
-            if (!on || token !== fillToken) return;
+            if (!on || token !== idleToken) return;
             while (noteIdx < phraseEnd && MELODY[noteIdx].midi === 0) noteIdx++;
             if (noteIdx >= phraseEnd) {
                 if (noteIdx >= MELODY.length) songDone();
@@ -466,25 +467,23 @@ function armIdleFill() {
 // 自由弹奏: 点的位置决定想弹的音 (横向 8 音区), 跳过的音节自动用
 // 小琶音补上再落到目标音; 点的音不在附近则吸附到下一个音, 永不弹错
 function playNext(x, y, fromAuto) {
-    fillToken++;                       // 用户/自动出手, 取消进行中的补全
+    idleToken++;                       // 用户/自动出手, 取消停顿补句 (已排的补音不取消, 连点不丢音)
     clearTimeout(idleTimer);
     if (!fromAuto) userPlayed = true;
     lastNoteX = x; lastNoteT = performance.now();
-    var pc = zonePitchClass(x, W);
+    var pc = fromAuto
+        ? (function () { var i = noteIdx; while (i < MELODY.length && MELODY[i].midi === 0) i++;
+                         return i < MELODY.length ? MELODY[i].midi % 12 : 0; })()
+        : zonePitchClass(x, W);
     var found = findTarget(noteIdx, pc);
     var fill = found.fill, target = found.target;
     if (target < 0) { songDone(); return; }
-    var token = fillToken;
     fill.forEach(function (idx, i) {
-        setTimeout(function () {
-            if (on && token === fillToken) playStep(idx, x, y, 0.45);
-        }, i * 90);
+        setTimeout(function () { if (on) playStep(idx, x, y, 0.45); }, i * 90);
     });
     var delay = fill.length * 90;
     if (delay === 0) playStep(target, x, y, 1);
-    else setTimeout(function () {
-        if (on && token === fillToken) playStep(target, x, y, 1);
-    }, delay);
+    else setTimeout(function () { if (on) playStep(target, x, y, 1); }, delay);
     noteIdx = target + 1;
     var restOnly = true;
     for (var ri = noteIdx; ri < MELODY.length; ri++) if (MELODY[ri].midi !== 0) restOnly = false;
@@ -548,6 +547,7 @@ function frame(now) {
         rotVel *= 0.94;
     }
     zoom += (zoomTarget - zoom) * 0.08;
+    pureScale += ((pure ? 1.12 : 1) - pureScale) * 0.06;
     if (!reduced && now > nextFirework) {
         launchFirework(null, Math.random() < 0.25);
         nextFirework = now + 3800 + Math.random() * 4200;
@@ -567,15 +567,17 @@ function setOn(v, save) {
     }
     if (save) store('on', v ? '1' : '0');
     if (v) {
+        setPure(read('pure') !== '0', false);
         resize();
         nextFirework = performance.now() + 900;
         lastT = 0;
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(frame);
-        showHint('🎄 拖动转树 · 点屏幕弹钢琴 · 双击放烟花');
+        showHint(pure ? '🎄 圣诞模式 · 元素已隐藏, 右下角随时切回'
+                      : '🎄 拖动转树 · 点屏幕弹钢琴 · 双击放烟花');
     } else {
         cancelAnimationFrame(raf);
-        fillToken++; clearTimeout(idleTimer);
+        idleToken++; clearTimeout(idleTimer);
         setAutoPlay(false);
         setPure(false);
         rockets = []; sparks = []; ripples = []; notesFx = [];
@@ -583,14 +585,16 @@ function setOn(v, save) {
         if (fctx) fctx.clearRect(0, 0, W, H);
     }
 }
-function setPure(v) {
+function setPure(v, save) {
     pure = v;
     root.classList.toggle('car-xmas-pure', v);
+    if (save !== false) store('pure', v ? '1' : '0');
     if (pureBtn) {
         pureBtn.classList.toggle('xmas-chip-on', v);
-        pureBtn.textContent = v ? '✕ 退出纯享' : '🎄 纯享圣诞树';
+        pureBtn.textContent = v ? '👁 显示锁屏元素' : '🎄 隐藏元素 · 纯享';
     }
-    if (v) showHint('🎄 纯享模式 · 点「退出纯享」回来');
+    if (save !== false) showHint(v ? '🎄 元素已隐藏 · 只剩圣诞树, 随时切回'
+                                   : '👁 锁屏元素已回来 · 圣诞树作背景');
 }
 
 /* ---------- 交互 ---------- */
@@ -712,13 +716,18 @@ function init() {
     hintEl.textContent = '🎄 拖动转树 · 点屏幕弹钢琴 · 双击放烟花';
     pureBtn = document.createElement('button');
     pureBtn.type = 'button'; pureBtn.className = 'xmas-chip';
-    pureBtn.textContent = '🎄 纯享圣诞树';
+    pureBtn.textContent = '🎄 隐藏元素 · 纯享';
     pureBtn.addEventListener('click', function () { setPure(!pure); });
     autoBtn = document.createElement('button');
     autoBtn.type = 'button'; autoBtn.className = 'xmas-chip';
     autoBtn.textContent = '🎹 自动演奏';
     autoBtn.addEventListener('click', function () { setAutoPlay(!autoPlay); });
-    dock.appendChild(hintEl); dock.appendChild(autoBtn); dock.appendChild(pureBtn);
+    offBtn = document.createElement('button');
+    offBtn.type = 'button'; offBtn.className = 'xmas-chip';
+    offBtn.textContent = '✕ 关闭圣诞';
+    offBtn.addEventListener('click', function () { setOn(false, true); });
+    dock.appendChild(hintEl); dock.appendChild(autoBtn);
+    dock.appendChild(pureBtn); dock.appendChild(offBtn);
     root.appendChild(dock);
 
     bind();
@@ -732,7 +741,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '1.1.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全)',
+                version: '1.2.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }

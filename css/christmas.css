@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.css v1.0.0
+ * BCOS 圣诞特效 christmas.css v1.2.0
  * 车机锁屏圣诞模块样式: 背景 3D 圣诞树画布 / 前景雪+烟花画布 /
  * 顶栏开关按钮 / 底部控制小卡。全部 pointer-events:none 的画布
  * 不拦截锁屏原有点击、滑动解锁与弹窗操作。
@@ -97,14 +97,22 @@
     white-space: nowrap;
 }
 
-/* 纯享模式: 内容层退到几乎透明, 只留圣诞树作背景全屏呈现;
-   控制小卡在内容层之外, 始终可点退出, 不会把人锁在里面 */
+/* 圣诞模式默认隐藏全部锁屏元素 (时钟/卡片/顶栏/解锁滑块),
+   只留圣诞树全屏呈现; 控制小卡在内容层之外, 随时可切回/关闭,
+   不会把人锁在里面 */
 #car-root.car-xmas-pure .car-content-layer {
-    opacity: 0.07;
+    opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.8s ease;
+    transition: opacity 0.7s ease, visibility 0s linear 0.7s;
 }
-#car-root .car-content-layer { transition: opacity 0.8s ease; }
+#car-root .car-content-layer {
+    transition: opacity 0.7s ease, visibility 0s;
+}
+/* 隐藏元素时壁纸再压暗一层, 让圣诞树跳出来 */
+#car-root.car-xmas-pure .car-wallpaper-overlay {
+    background: rgba(3, 6, 16, 0.58) !important;
+}
 #car-root.car-xmas-pure #car-xmas-dock { bottom: clamp(1rem, 3vh, 1.6rem); }
 
 @media (prefers-reduced-motion: reduce) {

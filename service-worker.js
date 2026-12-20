@@ -11,7 +11,7 @@
  * ========================================================================= */
 'use strict';
 
-const VER = 'v9.1.2.9702';
+const VER = 'v9.1.5.9705';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
@@ -32,6 +32,8 @@ const CAR_CORE_ASSETS = [
   './js/version.js',
   './js/car-app-a.js',
   './js/car-app-b.js',
+  './js/christmas.js',
+  './css/christmas.css',
   './icon/192.png',
   './icon/512.png',
   './wallpaper/manifest.json'
@@ -44,6 +46,8 @@ const CAR_RUNTIME_PREFIXES = [
   '/js/screen',
   '/js/version',
   '/js/car-app-',
+  '/js/christmas',
+  '/css/christmas',
   '/js/bcos',
   '/car.css',
   '/modules.json'
@@ -52,7 +56,7 @@ const CAR_RUNTIME_PREFIXES = [
 /* ---- 新站（魔塔 RPG）资产：一律直通，绝不缓存 ---- */
 function isNewSiteAsset(url) {
   const p = url.pathname;
-  return p.startsWith('/css/') ||
+  return (p.startsWith('/css/') && p !== '/css/christmas.css') ||
     p.startsWith('/data/') ||
     p.startsWith('/tools/') ||
     /\/js\/(engine|story|ai)\.js$/.test(p);
