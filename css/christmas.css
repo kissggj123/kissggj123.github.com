@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.css v1.6.0
+ * BCOS 圣诞特效 christmas.css v2.0.0
  * 车机锁屏圣诞模块样式: 背景 3D 圣诞树画布 / 前景雪+烟花画布 /
  * 顶栏开关按钮 / 底部控制小卡。全部 pointer-events:none 的画布
  * 不拦截锁屏原有点击、滑动解锁与弹窗操作。
@@ -84,7 +84,9 @@ html.bcos-christmas-only .car-wallpaper-overlay { display: none !important; }
 
 /* 切歌歌单 */
 #car-xmas-songs {
-    display: none; flex-direction: column; gap: 4px; margin-bottom: 6px;
+    display: none; flex-direction: column; gap: 4px;
+    position: absolute; bottom: calc(100% + 10px); left: 50%;
+    transform: translateX(-50%); z-index: 7; pointer-events: auto;
     padding: 8px; border-radius: 14px;
     background: rgba(10, 18, 38, 0.72); backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -92,7 +94,8 @@ html.bcos-christmas-only .car-wallpaper-overlay { display: none !important; }
 #car-xmas-songs.show { display: flex; }
 .xmas-song-item {
     appearance: none; border: 0; cursor: pointer; text-align: left;
-    padding: 7px 12px; border-radius: 9px; font-size: 14px; font-weight: 600;
+    padding: 10px 16px; border-radius: 9px; font-size: 15px; font-weight: 600;
+    pointer-events: auto; min-height: 42px;
     color: rgba(255, 255, 255, 0.88); background: transparent;
     font-family: inherit; white-space: nowrap;
 }
@@ -101,12 +104,16 @@ html.bcos-christmas-only .car-wallpaper-overlay { display: none !important; }
 
 #car-xmas-dock {
     position: absolute;
-    right: clamp(0.6rem, 1.6vw, 1.2rem);
-    bottom: clamp(3.4rem, 8vh, 4.6rem);
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    bottom: clamp(1rem, 3vh, 1.6rem);
     z-index: 6;
     display: flex;
-    flex-direction: column;
-    align-items: flex-end;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    max-width: 97vw;
     gap: 0.45rem;
     opacity: 0;
     visibility: hidden;
@@ -117,7 +124,7 @@ html.bcos-christmas-only .car-wallpaper-overlay { display: none !important; }
 #car-root.car-xmas-on #car-xmas-dock {
     opacity: 1;
     visibility: visible;
-    transform: none;
+    transform: translateX(-50%);
 }
 #car-xmas-dock .xmas-chip {
     pointer-events: auto;
@@ -128,8 +135,9 @@ html.bcos-christmas-only .car-wallpaper-overlay { display: none !important; }
     backdrop-filter: blur(14px) saturate(160%);
     color: #eaf6ff;
     border-radius: 999px;
-    padding: 0.42rem 0.85rem;
-    font-size: 0.8rem;
+    padding: 0.55rem 1rem;
+    font-size: 0.9rem;
+    min-height: 42px;
     font-weight: 700;
     letter-spacing: 0.4px;
     cursor: pointer;
@@ -147,6 +155,7 @@ html.bcos-christmas-only .car-wallpaper-overlay { display: none !important; }
     box-shadow: 0 0 16px rgba(255, 190, 80, 0.4);
 }
 #car-xmas-hint {
+    order: -1; flex-basis: 100%; text-align: center;
     pointer-events: none;
     font-size: 0.72rem;
     font-weight: 600;
@@ -176,7 +185,7 @@ html.bcos-christmas-only .car-wallpaper-overlay { display: none !important; }
 #car-root.car-xmas-pure .car-wallpaper-overlay {
     background: rgba(3, 6, 16, 0.58) !important;
 }
-#car-root.car-xmas-pure #car-xmas-dock { bottom: clamp(1rem, 3vh, 1.6rem); }
+#car-root.car-xmas-pure #car-xmas-dock { bottom: clamp(0.8rem, 2.4vh, 1.3rem); }
 
 @media (prefers-reduced-motion: reduce) {
     #car-xmas-bg, #car-xmas-fx, #car-xmas-dock { transition: none; }

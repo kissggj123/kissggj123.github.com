@@ -11,7 +11,7 @@
  * ========================================================================= */
 'use strict';
 
-const VER = 'v9.2.5.9715';
+const VER = 'v9.3.0.9716';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
@@ -32,6 +32,7 @@ const CAR_CORE_ASSETS = [
   './js/version.js',
   './js/car-app-a.js',
   './js/car-app-b.js',
+  './js/vendor/three.min.js',
   './js/christmas.js',
   './css/christmas.css',
   './icon/192.png',
@@ -46,6 +47,7 @@ const CAR_RUNTIME_PREFIXES = [
   '/js/screen',
   '/js/version',
   '/js/car-app-',
+  '/js/vendor/',
   '/js/christmas',
   '/css/christmas',
   '/js/bcos',
