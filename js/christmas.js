@@ -1,5 +1,5 @@
 /* ============================================================
- * BCOS 圣诞特效 christmas.js v3.2.1 — 车机锁屏圣诞模块
+ * BCOS 圣诞特效 christmas.js v3.3.0 — 车机锁屏圣诞模块
  * ------------------------------------------------------------
  * 功能:
  *  1. 可交互 3D 圣诞树 (纯 Canvas 三维点云模型, 无外部依赖):
@@ -1031,14 +1031,26 @@ function drumHit(kind, t, vel) {
         o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.26);
         return;
     }
-    var len = Math.floor(audio.sampleRate * (kind === 'hat' ? 0.05 : 0.18));
+    if (kind === 'tom') {
+        var to = audio.createOscillator(); to.type = 'sine';
+        to.frequency.setValueAtTime(220, t);
+        to.frequency.exponentialRampToValueAtTime(95, t + 0.16);
+        var tg = audio.createGain();
+        tg.gain.setValueAtTime(0.9, t);
+        tg.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        to.connect(tg); tg.connect(out); to.start(t); to.stop(t + 0.22);
+        return;
+    }
+    var durMap = { hat: 0.05, openhat: 0.32, clap: 0.22, crash: 1.1, snare: 0.18, bell: 0.18 };
+    var len = Math.floor(audio.sampleRate * (durMap[kind] || 0.18));
     var buf = audio.createBuffer(1, len, audio.sampleRate);
     var d = buf.getChannelData(0);
     for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     var src = audio.createBufferSource(); src.buffer = buf;
     var flt = audio.createBiquadFilter();
-    flt.type = kind === 'hat' ? 'highpass' : 'bandpass';
-    flt.frequency.value = kind === 'hat' ? 7500 : 1900;
+    flt.type = (kind === 'hat' || kind === 'openhat' || kind === 'crash') ? 'highpass' : 'bandpass';
+    flt.frequency.value = kind === 'crash' ? 5200 : kind === 'clap' ? 1400 :
+        (kind === 'hat' || kind === 'openhat') ? 7500 : 1900;
     src.connect(flt); flt.connect(out); src.start(t);
     if (kind === 'snare') {
         var o2 = audio.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 190;
@@ -1057,14 +1069,43 @@ function drumHit(kind, t, vel) {
         });
     }
 }
+function bassNote(midi, t, vel) {
+    if (!audio) return;
+    var f = 440 * Math.pow(2, (midi - 69) / 12);
+    var o = audio.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
+    var sub = audio.createOscillator(); sub.type = 'sine'; sub.frequency.value = f;
+    var flt = audio.createBiquadFilter(); flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(900, t);
+    flt.frequency.exponentialRampToValueAtTime(220, t + 0.18);
+    var g = audio.createGain();
+    g.gain.setValueAtTime(vel, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.connect(flt); sub.connect(flt); flt.connect(g); g.connect(master);
+    o.start(t); sub.start(t); o.stop(t + 0.24); sub.stop(t + 0.24);
+}
 function drumPattern(step, t) {
-    // 劲爆八分音符律动: 四底鼓 + 反拍军鼓 + 镲 + 圣诞铃
-    if (step % 2 === 0) drumHit('kick', t, 0.85);
-    if (step % 8 === 6) drumHit('kick', t, 0.6);
-    if (step % 4 === 2) drumHit('snare', t, 0.55);
-    drumHit('hat', t, step % 2 === 0 ? 0.20 : 0.34);
-    if (step % 4 === 0) drumHit('bell', t, 0.5);
-    if (step % 16 === 14) drumHit('snare', t, 0.4);
+    // Remix 融合律动: 16 分音符 / 4 小节循环
+    // 四底鼓 + 反拍开镲 + 军鼓叠拍手 + 贝斯线 + 圣诞铃 + 加花崩镲
+    var s16 = step % 16, bar = Math.floor(step / 16) % 4;
+    if (s16 % 4 === 0) drumHit('kick', t, 1.0);
+    if (bar === 3 && s16 === 14) drumHit('kick', t, 0.8);
+    if (s16 === 4 || s16 === 12) {
+        drumHit('snare', t, 0.62);
+        drumHit('clap', t, 0.5);
+        drumHit('clap', t + 0.018, 0.35);
+    }
+    if (s16 % 4 === 2) drumHit('openhat', t, 0.34);
+    else drumHit('hat', t, s16 % 2 === 0 ? 0.16 : 0.26);
+    if (s16 % 8 === 0) drumHit('bell', t, 0.42);
+    // 贝斯线: C-G-Am-F 根音律动 (反拍切分)
+    var roots = [36, 43, 45, 41];
+    var bassSteps = [0, 3, 6, 8, 11, 14];
+    if (bassSteps.indexOf(s16) >= 0) {
+        bassNote(roots[bar] + (s16 === 14 ? 12 : 0), t, s16 % 4 === 0 ? 0.34 : 0.42);
+    }
+    // 第 4 小节加花: 通鼓滚奏 + 崩镲收尾
+    if (bar === 3 && s16 >= 12) drumHit('tom', t, 0.35 + (s16 - 12) * 0.14);
+    if (bar === 0 && s16 === 0 && step > 0) drumHit('crash', t, 0.4);
 }
 function startDrums() {
     lastPlayT = performance.now();
@@ -1076,7 +1117,7 @@ function startDrums() {
         if (!autoPlay && performance.now() - lastPlayT > 9000 && !noteQueue.length) {
             stopDrums(); return;
         }
-        var eighth = SONGS[songIdx].stepMs / 2000;
+        var eighth = SONGS[songIdx].stepMs / 4000; // 16 分音符
         while (drumNextT < audio.currentTime + 0.18) {
             drumPattern(drumStep, drumNextT);
             drumStep++; drumNextT += eighth;
@@ -1729,7 +1770,7 @@ function init() {
     if (window.BCOS && BCOS.module && BCOS.module.register) {
         try {
             BCOS.module.register('christmas', {
-                version: '3.2.1', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
+                version: '3.3.0', desc: '车机锁屏圣诞特效: 3D 圣诞树/下雪/烟花/自由弹奏钢琴(缺音自动补全), 默认隐藏全部元素可随时切换',
                 api: { toggle: function () { setOn(!on, true); },
                        setOn: function (v) { setOn(!!v, true); },
                        isOn: function () { return on; } }
