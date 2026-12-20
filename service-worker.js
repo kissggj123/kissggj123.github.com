@@ -11,7 +11,7 @@
  * ========================================================================= */
 'use strict';
 
-const VER = 'v9.2.4.9714';
+const VER = 'v9.2.5.9715';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
@@ -66,7 +66,7 @@ function isNewSiteAsset(url) {
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(c => Promise.allSettled(CAR_CORE_ASSETS.map(a => c.add(a))))
+      .then(c => Promise.allSettled(CAR_CORE_ASSETS.map(a => c.add(new Request(a, { cache: 'reload' })))))
       .then(() => self.skipWaiting())
   );
 });
@@ -102,11 +102,23 @@ self.addEventListener('fetch', event => {
     const override = await caches.open(OVERRIDE_CACHE).then(c => c.match(req));
     if (override) return override;
 
+    /* 注册表：network-first 绕 HTTP 缓存, 保证拿到最新模块版本 */
+    if (url.pathname.endsWith('/modules.json')) {
+      try {
+        const net = await fetch(new Request(req.url, { cache: 'reload' }));
+        if (net && net.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(req, net.clone());
+          return net;
+        }
+      } catch (e) { /* 落到下方缓存逻辑 */ }
+    }
+
     /* 导航请求：network-first（1500ms 超时）+ 缓存兜底 */
     if (req.mode === 'navigate') {
       try {
         const net = await Promise.race([
-          fetch(req),
+          fetch(new Request(req.url, { cache: 'reload' })),
           new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))
         ]);
         return net;
@@ -122,7 +134,7 @@ self.addEventListener('fetch', event => {
     if (isCarAsset) {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(req);
-      const netPromise = fetch(req).then(res => {
+      const netPromise = fetch(new Request(req.url, { cache: 'reload' })).then(res => {
         if (res && res.ok) { cache.put(req, res.clone()); }
         return res;
       }).catch(() => null);

@@ -26,6 +26,19 @@
     <link rel="apple-touch-icon" href="./icon/512.png">
     <link rel="apple-touch-icon" sizes="192x192" href="./icon/192.png">
     <title>🚗 兔可可车机锁屏 · BCOS Cockpit Screen</title>
+    <!-- PWA: 首帧注册 SW 并强制检查更新 (圣诞只加载模式不加载 car-app-b, 不能靠它注册) -->
+    <script>
+        if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+            var hadController = !!navigator.serviceWorker.controller;
+            navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
+                .then(function (reg) { reg.update().catch(function () {}); })
+                .catch(function () {});
+            var reloaded = false;
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (hadController && !reloaded) { reloaded = true; location.reload(); }
+            });
+        }
+    </script>
     <!-- 圣诞模式只加载圣诞元素: 首帧判定, 圣诞模式不加载 car.css 且不渲染锁屏元素 -->
     <script>
         (function () {

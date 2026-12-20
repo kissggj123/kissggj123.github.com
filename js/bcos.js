@@ -165,7 +165,7 @@ const Loader = {
     },
     /** 从注册表引导整个系统 (动态模式主入口; 支持页面分节: modules.json pages 按 pathname 匹配) */
     bootFromRegistry() {
-        return _fetchText(REGISTRY_URL).then(function(txt) {
+        return _fetchText(REGISTRY_URL, true).then(function(txt) {
             const reg = JSON.parse(txt);
             window._bcosRegistry = reg;
             console.log('[BCOS.loader] 注册表 v' + reg.version + ' · ' + Object.keys(reg.modules).length + ' 模块');
