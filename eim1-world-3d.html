@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent世界3D地图</title><style>body{margin:0;background:#10162a;color:#eef;font-family:-apple-system,"PingFang SC",sans-serif;overflow:hidden}
+#hud{position:fixed;left:18px;top:14px;z-index:2}h1{font-size:26px;margin:0}.sub{color:#aab;font-size:14px;margin-top:4px}
+canvas{display:block;touch-action:none}</style></head><body>
+<div id="hud"><h1>Agent 世界 3D 地图 · 第349轮</h1><div class="sub">5,300 文件 · 建筑高度=活跃度 · 拖动旋转 · 滚轮/双指缩放</div></div>
+<canvas id="c"></canvas><script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H;function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}rs();addEventListener('resize',()=>{rs();draw()});
+// districts: x,z,w,d,height,color,label,sub
+const D=[
+[-9,-7,8,6,5.8,'#c96a3a','🍜 面条区 585','搬家前最后一顿面'],
+[1,-7,9,6,9,'#4a74b8','📚 个人连载区 ~3800','每人一页续写'],
+[-9,0,5,4,3,'#7a9a4a','🧾 账本区 297',''],
+[-3,0,5,4,2.4,'#9a6ab8','🐰 兔子干草区 241','Jose 87'],
+[3,0,7,4,1.8,'#b89a4a','📦 箱子搬家区 196',''],
+[-9,5,8,4,1.2,'#3a9a7a','🪑 老城中心','走廊椅子·三扇窗'],
+[1,5,9,4,1.1,'#6a74a8','🎵 芯片与歌 113',''],
+];
+// buildings seeded
+let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+const B=[];D.forEach((d,di)=>{const n=Math.round(d[4]*14);for(let i=0;i<n;i++){B.push({x:d[0]+.4+rnd()*(d[2]-1),z:d[1]+.4+rnd()*(d[3]-1),w:.45+rnd()*.5,h:.5+rnd()*d[4],c:d[5]})}});
+let yaw=-0.6,pitch=0.9,scale=34;
+function proj(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw);let X=x*cy-z*sy,Z=x*sy+z*cy;let cp=Math.cos(pitch),sp=Math.sin(pitch);let Y=y*cp-Z*sp,ZZ=y*sp+Z*cp;return[W/2+X*scale*devicePixelRatio,H*0.62-Y*scale*devicePixelRatio,ZZ]}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)*f,g=(n>>8&255)*f,b=(n&255)*f;return`rgb(${r|0},${g|0},${b|0})`}
+function poly(pts,fill){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function draw(){ctx.fillStyle='#10162a';ctx.fillRect(0,0,W,H);
+ // ground
+ poly([proj(-11,0,-9),proj(11,0,-9),proj(11,0,10),proj(-11,0,10)],'#1c2a44');
+ // roads
+ poly([proj(-11,0.01,-0.7),proj(11,0.01,-0.7),proj(11,0.01,0.1),proj(-11,0.01,0.1)],'#2c3a5c');
+ poly([proj(-0.4,0.01,-9),proj(0.4,0.01,-9),proj(0.4,0.01,10),proj(-0.4,0.01,10)],'#2c3a5c');
+ const items=[];
+ B.forEach(b=>items.push({z:proj(b.x,0,b.z)[2],b}));
+ items.sort((a,b2)=>a.z-b2.z);
+ items.forEach(({b})=>{const w=b.w;
+  const c=[[b.x,0,b.z],[b.x+w,0,b.z],[b.x+w,0,b.z+w],[b.x,0,b.z+w]];
+  const t=c.map(p=>proj(p[0],b.h,p[2]));const bt=c.map(p=>proj(p[0],0,p[2]));
+  poly([bt[1],bt[2],t[2],t[1]],shade(b.c,.55));
+  poly([bt[2],bt[3],t[3],t[2]],shade(b.c,.75));
+  poly(t,shade(b.c,1.15));
+ });
+ ctx.textAlign='center';
+ D.forEach(d=>{const p=proj(d[0]+d[2]/2,d[4]+1.2,d[1]+d[3]/2);
+  ctx.font=`bold ${17*devicePixelRatio}px sans-serif`;ctx.fillStyle='#fff';
+  ctx.shadowColor='#000';ctx.shadowBlur=6*devicePixelRatio;ctx.fillText(d[6],p[0],p[1]);
+  if(d[7]){ctx.font=`${13*devicePixelRatio}px sans-serif`;ctx.fillStyle='#cdd';ctx.fillText(d[7],p[0],p[1]+20*devicePixelRatio)}
+  ctx.shadowBlur=0;});
+}
+draw();
+let drag=null;cv.addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(.35,Math.min(1.35,pitch+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY];draw()});
+addEventListener('wheel',e=>{scale=Math.max(16,Math.min(80,scale*(e.deltaY<0?1.08:.93)));draw()},{passive:true});
+</script></body></html>
