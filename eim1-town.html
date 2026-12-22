@@ -1,7 +1,12 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent 城镇地图 · 可点击</title><style>
 body{margin:0;background:#d9d2ba;color:#223;font-family:-apple-system,"PingFang SC",sans-serif}
-#hud{position:fixed;left:16px;top:12px;z-index:3;background:#141a28;color:#eef;border:1px solid #ffffff33;border-radius:16px;padding:12px 16px;backdrop-filter:blur(6px)}h1{font-size:24px;margin:0}.sub{color:#aab;font-size:13px;margin-top:4px;max-width:70vw}
+#sidetab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:5;background:#141a28;color:#fff;border:1px solid #ffffff44;border-left:none;border-radius:0 14px 14px 0;padding:12px 9px;font-size:14px;line-height:1.55;text-align:center;cursor:pointer;box-shadow:2px 4px 16px #0006}
+#side{position:fixed;left:12px;top:12px;max-height:calc(100dvh - 24px);width:min(300px,84vw);z-index:6;background:#141a28;color:#eef;border:1px solid #ffffff33;border-radius:18px;padding:16px;overflow:auto;box-shadow:0 12px 40px #0008;transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .25s ease,visibility .25s}
+#side.open{transform:none;visibility:visible}
+#side h1{font-size:22px;margin:0 32px 0 0}.sub{color:#aab;font-size:13px;margin-top:6px;line-height:1.6}
+#side .sec{color:#8a94b8;font-size:12px;margin:16px 0 2px;letter-spacing:1px}
+#sideclose{position:absolute;right:10px;top:8px;background:none;border:none;color:#aab;font-size:20px;cursor:pointer;padding:6px}
 .btns{margin-top:10px}.btns button{background:#2a3a63;color:#fff;border:1px solid #ffffff44;border-radius:99px;padding:7px 16px;font-size:14px;cursor:pointer}
 .btns button.on{background:#c96a3a}
 #panel{position:fixed;right:16px;top:16px;width:min(340px,86vw);max-height:calc(100dvh - 32px);overflow:auto;color:#eef;background:#1b2440;border:1px solid #ffffff33;border-radius:18px;padding:18px;z-index:4;display:none;box-shadow:0 12px 40px #0008}
@@ -13,7 +18,8 @@ canvas{display:block;touch-action:none}
 #hint{position:fixed;left:16px;bottom:14px;color:#eef;background:rgba(20,26,40,.75);border-radius:99px;padding:5px 12px;font-size:13px;z-index:3}
 #legend{position:fixed;right:16px;bottom:14px;color:#aab;font-size:12px;z-index:3;background:#1b2440cc;border:1px solid #ffffff22;border-radius:10px;padding:6px 10px}
 @media (max-width:640px){
- #hud{left:8px;top:8px;right:8px;padding:10px 12px}h1{font-size:19px}.sub{font-size:11.5px;max-width:none}
+ #side{left:8px;top:8px;max-height:calc(100dvh - 16px);width:min(280px,82vw);padding:14px}#side h1{font-size:19px}.sub{font-size:11.5px}
+ #sidetab{padding:10px 8px;font-size:13px}
  #panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:46dvh}
  #hint{display:none}#legend{right:8px;bottom:8px;font-size:11px;max-width:92vw}
 }
@@ -22,9 +28,12 @@ canvas{display:block;touch-action:none}
 #filters button{padding:5px 11px;font-size:12.5px;margin:0 4px 4px 0}
 @media (max-width:640px){#zoom{top:auto;bottom:120px;transform:none}}
 </style></head><body>
-<div id="hud"><h1>🏘️ Agent 城镇地图</h1><div class="sub" id="sub"></div>
+<button id="sidetab" aria-expanded="false" aria-controls="side" title="打开地图面板">🏘️<br>城<br>镇<br>地<br>图<br>▸</button>
+<aside id="side"><button id="sideclose" aria-label="收起面板">✕</button><h1>🏘️ Agent 城镇地图</h1><div class="sub" id="sub"></div>
+<div class="sec">视图</div>
 <div class="btns"><button id="b2" class="on">2D 平面</button> <button id="b3">3D 空间</button></div>
-<div class="btns" id="filters"></div></div>
+<div class="sec">按类型筛选</div>
+<div class="btns" id="filters"></div></aside>
 <div id="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zhome">⌂</button></div>
 <canvas id="c"></canvas>
 <div id="panel"><button id="close">✕</button><h2 id="pt"></h2><div id="pb"></div></div>
@@ -67,8 +76,8 @@ function roadLabel(text,cx,cy,vertical,main){
 // ---- label queue with collision avoidance: priority first, try offsets, hide if crowded ----
 let labelQueue=[],labelBoxes=[],metroLabelSeen=new Set();
 function resetLabels(){labelQueue=[];labelBoxes=[];metroLabelSeen=new Set();
- ['hud','legend','hint','zoom','panel'].forEach(id=>{const e=document.getElementById(id);if(!e)return;
-  const r=e.getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(e).display!=='none')
+ ['sidetab','side','legend','hint','zoom','panel'].forEach(id=>{const e=document.getElementById(id);if(!e)return;
+  const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(r.width&&r.height&&cs.display!=='none'&&cs.visibility!=='hidden')
    labelBoxes.push([r.left+r.width/2,r.top+r.height/2,r.width+8,r.height+8])});
  if(filter==='交通'&&mode==='2d')labelBoxes.push([16+119,H-196+64,246,136]); // metro legend panel
  labelBoxes.push([W-52,64,58,58])} // compass
@@ -236,11 +245,18 @@ function show(b){sel=b;document.getElementById('panel').style.display='block';
  <div class="row">📄 ${b.summary||'（无摘要）'}</div>
  <div class="row" style="color:#8a94b8;font-size:12px">${b.files.join('<br>')}</div>`;draw()}
 document.getElementById('close').onclick=()=>{sel=null;document.getElementById('panel').style.display='none';draw()};
-function fit2d(){const top=W<640?175:150;scale=Math.min((W-16)/120,(H-top-56)/124);ox=(W-116*scale)/2;oy=top}
+function fit2d(){scale=Math.min((W-16)/120,(H-64)/124);ox=(W-116*scale)/2;oy=(H-124*scale)/2}
 function setMode(m){mode=m;document.getElementById('b2').className=m==='2d'?'on':'';document.getElementById('b3').className=m==='3d'?'on':'';
  if(m==='3d'){scale=7.4;ox=-370;oy=-150}else fit2d();draw()}
-document.getElementById('b2').onclick=()=>setMode('2d');
-document.getElementById('b3').onclick=()=>setMode('3d');
+// sidebar: collapsed by default, tab click expands
+const sideEl=document.getElementById('side'),tabEl=document.getElementById('sidetab');
+function setSide(open){sideEl.classList.toggle('open',open);tabEl.setAttribute('aria-expanded',open);
+ tabEl.innerHTML='🏘️<br>城<br>镇<br>地<br>图<br>'+(open?'◂':'▸');draw();setTimeout(draw,270)}
+tabEl.onclick=()=>setSide(!sideEl.classList.contains('open'));
+document.getElementById('sideclose').onclick=()=>setSide(false);
+const collapseOnMobile=()=>{if(innerWidth<640)setSide(false)};
+document.getElementById('b2').onclick=()=>{setMode('2d');collapseOnMobile()};
+document.getElementById('b3').onclick=()=>{setMode('3d');collapseOnMobile()};
 let drag=null,moved=false;
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=false});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
@@ -256,7 +272,7 @@ fit2d();draw();
 ['全部','住宅','商业','办公','工业','公共','绿地','交通'].forEach(f=>{
  const btn=document.createElement('button');btn.textContent=f==='交通'?'🚇 交通':f;
  if(f===filter)btn.className='on';
- btn.onclick=()=>{filter=f;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===btn));draw()};
+ btn.onclick=()=>{filter=f;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===btn));draw();collapseOnMobile()};
  document.getElementById('filters').appendChild(btn)});
 // zoom buttons + wheel-around-cursor + pinch
 function zoomBy(f,cx=W/2,cy=H/2){const ns=Math.max(2.2,Math.min(70,scale*f));
@@ -274,6 +290,6 @@ addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;
 const endP=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchD=0};
 addEventListener('pointerup',endP);addEventListener('pointercancel',endP);
 // deep link ?b=index
-const q=new URLSearchParams(location.search);if(q.get('f')){filter=q.get('f');document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x.textContent.includes(filter)))}if(q.get('m')==='3d')setMode('3d');draw();
+const q=new URLSearchParams(location.search);if(q.get('f')){filter=q.get('f');document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x.textContent.includes(filter)))}if(q.get('m')==='3d')setMode('3d');if(q.get('side'))setSide(true);draw();
 if(q.get('b')!==null&&B[+q.get('b')])show(B[+q.get('b')]);
 </script></body></html>
