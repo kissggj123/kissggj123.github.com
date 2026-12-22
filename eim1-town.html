@@ -27,13 +27,15 @@ canvas{display:block;touch-action:none}
 #zoom button{width:40px;height:40px;border-radius:12px;background:#141a28;color:#fff;border:1px solid #ffffff44;font-size:19px;cursor:pointer}
 #filters button{padding:5px 11px;font-size:12.5px;margin:0 4px 4px 0}
 @media (max-width:640px){#zoom{top:auto;bottom:120px;transform:none}}
+#rosterwrap{position:fixed;inset:0;z-index:20;background:#0f1226;display:none;flex-direction:column}#rosterwrap.open{display:flex}#rosterbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#141a28;color:#fff}#rosterbar b{flex:1}#rosterbar button{background:#c96a3a;color:#fff;border:none;border-radius:99px;padding:8px 16px;cursor:pointer;font-size:14px}#rosterframe{flex:1;border:none;width:100%}
 </style></head><body>
 <button id="sidetab" aria-expanded="false" aria-controls="side" title="打开地图面板">🏘️<br>城<br>镇<br>地<br>图<br>▸</button>
 <aside id="side"><button id="sideclose" aria-label="收起面板">✕</button><h1>🏘️ Agent 城镇地图</h1><div class="sub" id="sub"></div>
 <div class="sec">视图</div>
 <div class="btns"><button id="b2" class="on">2D 平面</button> <button id="b3">3D 空间</button></div>
-<div class="sec">按类型筛选</div>
+<div class="sec">花名册</div><div class="btns"><button id="broster">👥 Agent 花名册（929人）</button></div><div class="sec">按类型筛选</div>
 <div class="btns" id="filters"></div></aside>
+<div id="rosterwrap"><div id="rosterbar"><b>👥 Agent 花名册</b><button id="rosterback">← 返回城镇地图</button></div><iframe id="rosterframe" title="Agent 花名册"></iframe></div>
 <div id="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zhome">⌂</button></div>
 <canvas id="c"></canvas>
 <div id="panel"><button id="close">✕</button><h2 id="pt"></h2><div id="pb"></div></div>
@@ -268,6 +270,11 @@ addEventListener('wheel',e=>{zoomBy(e.deltaY<0?1.12:.89,e.clientX,e.clientY)},{p
 addEventListener('resize',()=>{rs();if(mode==='2d')fit2d();draw()});setTimeout(()=>{rs();if(mode==='2d')fit2d();draw()},60);
 fit2d();draw();
 
+// roster switch inside map
+const rosterWrap=document.getElementById('rosterwrap'),rosterFrame=document.getElementById('rosterframe');
+function setRoster(open){rosterWrap.classList.toggle('open',open);if(open&&!rosterFrame.src)rosterFrame.src='eim1-roster.html';if(!open)draw()}
+document.getElementById('broster').onclick=()=>setRoster(true);
+document.getElementById('rosterback').onclick=()=>setRoster(false);
 // filters
 ['全部','住宅','商业','办公','工业','公共','绿地','交通'].forEach(f=>{
  const btn=document.createElement('button');btn.textContent=f==='交通'?'🚇 交通':f;
@@ -290,6 +297,6 @@ addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;
 const endP=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchD=0};
 addEventListener('pointerup',endP);addEventListener('pointercancel',endP);
 // deep link ?b=index
-const q=new URLSearchParams(location.search);if(q.get('f')){filter=q.get('f');document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x.textContent.includes(filter)))}if(q.get('m')==='3d')setMode('3d');if(q.get('side'))setSide(true);draw();
+const q=new URLSearchParams(location.search);if(q.get('f')){filter=q.get('f');document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x.textContent.includes(filter)))}if(q.get('m')==='3d')setMode('3d');if(q.get('side'))setSide(true);if(q.get('roster'))setRoster(true);draw();
 if(q.get('b')!==null&&B[+q.get('b')])show(B[+q.get('b')]);
 </script></body></html>
