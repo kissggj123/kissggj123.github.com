@@ -38,7 +38,18 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W,H,DPR=devicePixelRatio||1;
 function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px'}rs();
 let mode='2d',scale=6,ox=60,oy=130,yaw=-0.6,pitch=0.85,sel=null,hit=[],filter='全部';
-const matchB=b=>filter==='全部'||(filter==='交通'?(b.type==='交通/站点'||b.facility||b.landmark):(b.zone||'').includes(filter));
+const matchB=b=>{if(filter==='全部')return true;
+ if(filter==='交通')return b.type==='交通/站点'||b.title==='公交总站';
+ if(filter==='商业'&&b.title==='中央市场')return true;
+ if(filter==='绿地'&&b.title==='中央公园')return true;
+ return (b.zone||'').includes(filter)};
+const isFiltered=()=>filter!=='全部';
+const facilityLabelVisible=b=>{if(!isFiltered())return true;
+ if(filter==='交通')return b.title==='公交总站';
+ if(filter==='商业')return b.title==='中央市场';
+ if(filter==='绿地')return b.title==='中央公园';
+ if(filter==='公共')return true;
+ return false};
 const B=DATA.buildings;
 
 // ---- Leonida geography from DATA ----
@@ -53,6 +64,38 @@ function roadLabel(text,cx,cy,vertical,main){
  const w=ctx.measureText(text).width+12;
  ctx.fillStyle=main?'rgba(20,26,40,.85)':'rgba(255,255,255,.88)';ctx.beginPath();ctx.roundRect(-w/2,-8.5,w,17,8.5);ctx.fill();
  ctx.fillStyle=main?'#ffd98a':'#33405c';ctx.fillText(text,0,0);ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';}
+// ---- label queue with collision avoidance: priority first, try offsets, hide if crowded ----
+let labelQueue=[],labelBoxes=[],metroLabelSeen=new Set();
+function resetLabels(){labelQueue=[];labelBoxes=[];metroLabelSeen=new Set();
+ ['hud','legend','hint','zoom','panel'].forEach(id=>{const e=document.getElementById(id);if(!e)return;
+  const r=e.getBoundingClientRect();if(r.width&&r.height&&getComputedStyle(e).display!=='none')
+   labelBoxes.push([r.left+r.width/2,r.top+r.height/2,r.width+8,r.height+8])});
+ if(filter==='交通'&&mode==='2d')labelBoxes.push([16+119,H-196+64,246,136]); // metro legend panel
+ labelBoxes.push([W-52,64,58,58])} // compass
+function queueLabel(text,x,y,o={}){labelQueue.push({text,x,y,prio:o.prio||50,main:o.main!==false,
+ vertical:!!o.vertical,region:!!o.region,dx:o.dx||0,dy:o.dy||0})}
+function flushLabels(){
+ labelQueue.sort((a,b)=>b.prio-a.prio);
+ const offs=[[0,0],[0,-21],[0,21],[48,-11],[-48,-11],[48,13],[-48,13],[0,-40],[0,40],
+  [76,0],[-76,0],[76,-28],[-76,-28],[76,28],[-76,28],[0,-58],[0,58]];
+ for(const L of labelQueue){
+  ctx.font=(L.region?'bold 13px':L.main?'bold 12px':'10.5px')+' sans-serif';
+  const tw=ctx.measureText(L.text).width+14,th=L.region?20:17;
+  const bw=L.vertical?th:tw,bh=L.vertical?tw:th;
+  let placed=null;
+  for(const [ox,oy] of offs){
+   const cx=L.x+L.dx+(L.vertical?oy:ox),cy=L.y+L.dy+(L.vertical?ox:oy);
+   if(cx-bw/2<3||cx+bw/2>W-3||cy-bh/2<3||cy+bh/2>H-3)continue;
+   if(labelBoxes.some(b=>Math.abs(b[0]-cx)<(b[2]+bw)/2+2&&Math.abs(b[1]-cy)<(b[3]+bh)/2+2))continue;
+   placed=[cx,cy];break}
+  if(!placed)continue; // too crowded: hide label instead of overlapping
+  labelBoxes.push([placed[0],placed[1],bw,bh]);
+  if(L.region){ctx.font='bold 13px sans-serif';
+   ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.roundRect(placed[0]-tw/2,placed[1]-10,tw,20,10);ctx.fill();
+   ctx.fillStyle='#22304a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L.text,placed[0],placed[1]);
+   ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+  else roadLabel(L.text,placed[0],placed[1],L.vertical,L.main)}
+ labelQueue=[]}
 function path2d(pts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])))}
 // smooth closed coastline: Catmull-Rom spline through the outline points (round ears/cheeks, no polygon corners)
 function smoothPath2d(pts){const n=pts.length;ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1]));
@@ -73,34 +116,31 @@ function drawStreets2d(){
  STREETS.forEach(r=>{path2d(r.pts);ctx.stroke()});ctx.setLineDash([]);
 }
 function drawLabels2d(){
- const boxes=[];
- const hitBox=(x,y,w,h)=>boxes.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2&&Math.abs(b[1]-y)<(b[3]+h)/2);
- LABELS.forEach(([t,lx,ly])=>{const x=X(lx),y=Y(ly);
-  ctx.font='bold 13px sans-serif';const w=ctx.measureText(t).width+14;
-  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,20,10);ctx.fill();
-  ctx.fillStyle='#22304a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);
-  boxes.push([x,y,w,20])});
- ctx.textAlign='left';ctx.textBaseline='alphabetic';
+ LABELS.forEach(([t,lx,ly])=>{
+  if(isFiltered()&&!(t.includes('兔子岛')||t.includes('胡萝卜岛')))return; // filtered: island names only
+  queueLabel(t,X(lx),Y(ly),{prio:60,region:true})});
+ if(isFiltered())return; // street labels hidden while filtering
  STREETS.forEach(r=>{if(!r.main&&scale<=7)return;
   const p=r.pts[Math.floor(r.pts.length/2)],q=r.pts[0];
   const vert=Math.abs(r.pts[r.pts.length-1][1]-q[1])>Math.abs(r.pts[r.pts.length-1][0]-q[0]);
-  const x=X(p[0]),y=Y(p[1]),w=vert?20:r.name.length*13+14,h=vert?r.name.length*13+14:20;
-  if(hitBox(x,y,w,h))return;boxes.push([x,y,w,h]);
-  roadLabel(r.name,x,y,vert,r.main)});
+  queueLabel(r.name,X(p[0]),Y(p[1]),{prio:r.main?40:30,main:r.main,vertical:vert})});
 }
 
 const METRO=DATA.metro||[];
 const TRANSFER={};METRO.forEach(L=>L.stations.forEach(([sx,sy,name])=>{(TRANSFER[name]=TRANSFER[name]||[]).push(L.name)}));
-function drawMetro2d(){const hot=filter==='交通';
+function drawMetro2d(){const hot=filter==='交通';ctx.globalAlpha=isFiltered()&&!hot?.3:1;
  METRO.forEach(L=>{path2d(L.pts);ctx.strokeStyle='#fff';ctx.lineWidth=hot?8:4.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
   path2d(L.pts);ctx.strokeStyle=L.color;ctx.lineWidth=hot?5:2.6;ctx.stroke();
   const [tx,ty]=L.pts[0];ctx.fillStyle=L.color;ctx.beginPath();ctx.roundRect(X(tx)-24,Y(ty)-24,48,17,8);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('🚇'+L.name,X(tx),Y(ty)-12);ctx.textAlign='left';
+  ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('🚇'+L.name,X(tx),Y(ty)-12);ctx.textAlign='left';labelBoxes.push([X(tx),Y(ty)-15,52,21]);
   L.stations.forEach(([sx,sy,name])=>{const tr=TRANSFER[name].length>1;
    ctx.fillStyle='#fff';ctx.strokeStyle=tr?'#22304a':L.color;ctx.lineWidth=tr?2.6:2;
    ctx.beginPath();ctx.arc(X(sx),Y(sy),tr?(hot?8:6.5):(hot?6:4.5),0,7);ctx.fill();ctx.stroke();
    if(tr){ctx.fillStyle='#22304a';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('⇄',X(sx),Y(sy)+3.5);ctx.textAlign='left'}
-   if(hot||scale>8)roadLabel((tr?'⇄':'🚇')+name+(tr?'换乘':''),X(sx)+38,Y(sy)-12,false,true)})});
+   if((hot||(filter==='全部'&&(scale>10||(tr&&scale>7))))&&!metroLabelSeen.has(name)){
+    metroLabelSeen.add(name);
+    queueLabel((tr?'⇄':'🚇')+name+(tr?'换乘':''),X(sx),Y(sy),{prio:tr?95:85,dx:40,dy:-13})}})});
+ ctx.globalAlpha=1;
  if(hot){const lx=16,ly=H-196;ctx.fillStyle='rgba(20,26,40,.92)';ctx.beginPath();ctx.roundRect(lx,ly,238,128,12);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.fillText('🚇 地铁图层',lx+12,ly+22);
   METRO.forEach((L,i)=>{ctx.strokeStyle=L.color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(lx+12,ly+44+i*24);ctx.lineTo(lx+44,ly+44+i*24);ctx.stroke();
@@ -109,8 +149,9 @@ function drawMetro2d(){const hot=filter==='交通';
 function drawMetro3d(){METRO.forEach(L=>{for(let i=0;i<L.pts.length-1;i++)segQuad(L.pts[i],L.pts[i+1],filter==='交通'?.9:.5,L.color,0.12);
  L.stations.forEach(([sx,sy,name])=>{const p=proj(sx,1.2,sy),tr=TRANSFER[name].length>1;
   ctx.font=(tr?'19px':'15px')+' sans-serif';ctx.textAlign='center';ctx.fillText(tr?'⇄':'🚇',p[0],p[1]);
-  if(filter==='交通')roadLabel(name+(tr?'换乘':''),p[0]+34,p[1],false,true);ctx.textAlign='left'})})}
-function draw2d(){ctx.setTransform(DPR,0,0,DPR,0,0);hit=[];
+  if(filter==='交通'&&!metroLabelSeen.has(name)){metroLabelSeen.add(name);
+   queueLabel(name+(tr?'换乘':''),p[0],p[1],{prio:tr?95:85,dx:38,dy:0})}ctx.textAlign='left'})})}
+function draw2d(){ctx.setTransform(DPR,0,0,DPR,0,0);hit=[];resetLabels();
  // ocean / bay
  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#8fc3d4');g.addColorStop(1,'#5f9db8');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -131,19 +172,22 @@ function draw2d(){ctx.setTransform(DPR,0,0,DPR,0,0);hit=[];
  B.forEach(b=>{const s=(b.s||1.5)*scale,x=X(b.x)-s/2,y=Y(b.y)-s/2;ctx.globalAlpha=matchB(b)?1:.13;
   ctx.fillStyle=sel===b?'#fff':(COLORS[b.type]||'#54628c');ctx.beginPath();ctx.roundRect(x,y,s,s,2.5);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1;ctx.stroke();
-  if(b.count>=10&&s>13){ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(b.count,x+s/2,y+s/2+3);ctx.textAlign='left'}
+  if(matchB(b)&&b.count>=10&&s>13){ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText(b.count,x+s/2,y+s/2+3);ctx.textAlign='left'}
   if(matchB(b))hit.push({b,x,y,w:s,h:s});ctx.globalAlpha=1});
  drawLabels2d();
  B.filter(b=>b.facility).forEach(b=>{const cx=X(b.x),cy=Y(b.y);
+  ctx.globalAlpha=facilityLabelVisible(b)?1:.22;
   ctx.fillStyle='#fff';ctx.strokeStyle='#33405c';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.arc(cx,cy,Math.max(10,scale*.85),0,7);ctx.fill();ctx.stroke();
   ctx.font=Math.max(12,scale*.95)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(LANDMARK_ICON[b.title]||'📍',cx,cy+1);ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  roadLabel(b.title,cx+scale*1.7,cy,false,true)});
+  ctx.globalAlpha=1;
+  if(facilityLabelVisible(b))queueLabel(b.title,cx,cy,{prio:70,dx:scale*1.9,dy:0})});
  B.filter(b=>b.landmark&&matchB(b)).forEach(b=>{const cx=X(b.x),cy=Y(b.y);
   ctx.font='13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(b.type==='交通/站点'?'🚉':'⭐',cx,cy-9);ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  if(scale>7)roadLabel(b.title.slice(0,14),cx,cy-24,false,true)});
+  if(scale>7||(isFiltered()&&scale>=5.5))queueLabel(b.title.replace(/\s+/g,'').slice(0,10),cx,cy,{prio:80,dy:-24})});
+ flushLabels();
  const cx2=W-52,cy2=64;ctx.fillStyle='rgba(20,26,40,.85)';ctx.beginPath();ctx.arc(cx2,cy2,26,0,7);ctx.fill();
  ctx.fillStyle='#e74c3c';ctx.beginPath();ctx.moveTo(cx2,cy2-18);ctx.lineTo(cx2-6,cy2+4);ctx.lineTo(cx2+6,cy2+4);ctx.closePath();ctx.fill();
  ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('N',cx2,cy2+19);ctx.textAlign='left';
@@ -154,7 +198,7 @@ function proj(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw);let X2=x*cy-z*sy,Z=
 function groundPoly(pts,fill,h=0.02){poly(pts.map(p=>proj(p[0],h,p[1])),fill)}
 function segQuad(a,b,w,fill,h){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*w/2,ny=dx/L*w/2;
  groundPoly([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]],fill,h)}
-function draw3d(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#7fb3c8';ctx.fillRect(0,0,W,H);hit=[];
+function draw3d(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#7fb3c8';ctx.fillRect(0,0,W,H);hit=[];resetLabels();
  groundPoly([[-6,-6],[122,-6],[122,126],[-6,126]],'#6fa8c0',0);
  LAND.forEach(p=>groundPoly(smoothPts(p),'#e8d9a8',0.03));
  LAND.forEach(p=>{const cx=p.reduce((a,q)=>a+q[0],0)/p.length,cy=p.reduce((a,q)=>a+q[1],0)/p.length;
@@ -174,10 +218,14 @@ function draw3d(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#7fb3c8';ctx.
   const xs=t.concat(bt).map(p=>p[0]),ys=t.concat(bt).map(p=>p[1]);
   hit.push({b,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)})});
  B.filter(b=>b.facility).forEach(b=>{const p=proj(b.x,b.h*.5+1.1,b.y);
-  ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText(LANDMARK_ICON[b.title]||'📍',p[0],p[1]);ctx.textAlign='left'});
- STREETS.filter(r=>r.main).forEach(r=>{const p=r.pts[Math.floor(r.pts.length/2)],q=proj(p[0],0.2,p[1]);roadLabel(r.name,q[0],q[1],false,true)});
- ctx.font='bold 14px sans-serif';ctx.textAlign='center';
- LABELS.forEach(([t,lx,ly])=>{const p=proj(lx,3.2,ly);ctx.fillStyle='#22304a';ctx.shadowColor='rgba(255,255,255,.85)';ctx.shadowBlur=4;ctx.fillText(t,p[0],p[1]);ctx.shadowBlur=0});ctx.textAlign='left';}
+  ctx.globalAlpha=facilityLabelVisible(b)?1:.22;
+  ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText(LANDMARK_ICON[b.title]||'📍',p[0],p[1]);ctx.textAlign='left';ctx.globalAlpha=1});
+ if(!isFiltered())STREETS.filter(r=>r.main).forEach(r=>{const p=r.pts[Math.floor(r.pts.length/2)],q=proj(p[0],0.2,p[1]);
+  queueLabel(r.name,q[0],q[1],{prio:40})});
+ LABELS.forEach(([t,lx,ly])=>{
+  if(isFiltered()&&!(t.includes('兔子岛')||t.includes('胡萝卜岛')))return;
+  const p=proj(lx,3.2,ly);queueLabel(t,p[0],p[1],{prio:60,region:true})});
+ flushLabels();}
 function draw(){mode==='2d'?draw2d():draw3d()}
 function show(b){sel=b;document.getElementById('panel').style.display='block';
  document.getElementById('pt').textContent=b.title;
