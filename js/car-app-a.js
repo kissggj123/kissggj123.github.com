@@ -1,5 +1,5 @@
 /* ===== js/car-app-a.js — 车机锁屏 核心 (自 car.html 内联抽取 v9.1.0)
- * 职责: polyfill/安全存储/纪念日数据/主题/伴侣语录/toast/时钟/壁纸核心
+ * 职责: polyfill/安全存储/主题/伴侣语录/toast/时钟/壁纸核心
  * 依赖: modules.json carLoadOrder 中位于 wallpaper.js 之后加载
  * ============================================================ */
         // Global resilience polyfills
@@ -29,23 +29,6 @@
         window.safeGetItem = safeGetItem;
         window.safeRemoveItem = safeRemoveItem;
 
-        const START_DATE = '2024/03/12 00:00:00';
-        const MILESTONES = [
-            { days: 100, label: '100天纪念' },
-            { days: 180, label: '180天纪念' },
-            { days: 300, label: '300天纪念' },
-            { days: 365, label: '一周年 (365天)' },
-            { days: 500, label: '500天纪念' },
-            { days: 730, label: '两周年 (730天)' },
-            { days: 1000, label: '1000天纪念 (千日里程碑)' },
-            { days: 1095, label: '三周年 (1095天)' },
-            { days: 1461, label: '四周年 (1461天)' },
-            { days: 1500, label: '1500天纪念' },
-            { days: 1826, label: '五周年 (1826天)' },
-            { days: 2000, label: '2000天纪念' },
-            { days: 3652, label: '十周年 (3652天)' },
-            { days: 10000, label: '10000天 (万日之约)' }
-        ];
 
         const THEMES = [
             { id: 'theme-xpeng', name: '小鹏赛博 · 霓虹青' },

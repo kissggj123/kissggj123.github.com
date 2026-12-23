@@ -540,23 +540,10 @@
             }
         }
 
-        // --- Custom Anniversaries ---
-        function getCustomAnniversaries() {
-            try {
-                return JSON.parse(safeGetItem('bcos_custom_anniversaries', '[]'));
-            } catch(e) { return []; }
-        }
-        function saveCustomAnniversaries(list) {
-            safeSetItem('bcos_custom_anniversaries', JSON.stringify(list));
-            renderMilestones();
-        }
-
         // --- Time & Calendar Calculation ---
         function updateDisplay() {
             if (document.hidden) return;
             const now = new Date();
-            const start = new Date(START_DATE);
-            const diff = now - start;
 
             // 1. Digital Clock (HH:mm:ss)
             const h = String(now.getHours()).padStart(2, '0');
@@ -594,63 +581,7 @@
                 return; // 极简模式下跳过非显示组件的重绘，彻底杜绝发热与抖动
             }
 
-            // 3. Days Counted & Milliseconds (Precision: 3 decimal places)
-            const totalDays = Math.floor(diff / 86400000);
-            const rHours = Math.floor((diff % 86400000) / 3600000);
-            const rMins = Math.floor((diff % 3600000) / 60000);
-            const rSecs = Math.floor((diff % 60000) / 1000);
-            const rMs = String(diff % 1000).padStart(3, '0');
-
-            const daysEl = document.getElementById('car-days');
-            const totalDaysStr = String(totalDays);
-            if (daysEl && daysEl.textContent !== totalDaysStr) daysEl.textContent = totalDaysStr;
-
-            const timeEl = document.getElementById('car-time');
-            if (timeEl) {
-                timeEl.innerHTML = `${String(rHours).padStart(2,'0')}时 ${String(rMins).padStart(2,'0')}分 ${String(rSecs).padStart(2,'0')}秒 <span class="car-ms-frac">.${rMs}</span>`;
-            }
-
-            // 4. Next Milestone Countdown & Progress
-            const nextM = MILESTONES.find(item => totalDays < item.days);
-            const nextLbl = document.getElementById('car-next-label');
-            const nextCnt = document.getElementById('car-next-countdown');
-            const fill = document.getElementById('car-progress-fill');
-            const gaugeRing = document.getElementById('car-gauge-ring');
-            const gaugePct = document.getElementById('car-gauge-pct');
             const vitalPulse = document.getElementById('car-vital-pulse');
-
-            let pct = 100;
-            if (nextM) {
-                const remainDays = nextM.days - totalDays;
-                const nextLblStr = `🎯 目标: ${nextM.label}`;
-                if (nextLbl && nextLbl.textContent !== nextLblStr) nextLbl.textContent = nextLblStr;
-                const nextCntStr = `还有 ${remainDays} 天`;
-                if (nextCnt && nextCnt.textContent !== nextCntStr) nextCnt.textContent = nextCntStr;
-                const prevM = MILESTONES.slice().reverse().find(item => totalDays >= item.days);
-                const prevDays = prevM ? prevM.days : 0;
-                pct = Math.min(100, Math.max(0, ((totalDays - prevDays) / (nextM.days - prevDays)) * 100));
-                const pctWidthStr = pct.toFixed(1) + '%';
-                if (fill && fill.style.width !== pctWidthStr) fill.style.width = pctWidthStr;
-            } else {
-                if (nextLbl && nextLbl.textContent !== '🏆 恭喜达成千日万日超级里程碑！') nextLbl.textContent = '🏆 恭喜达成千日万日超级里程碑！';
-                if (nextCnt && nextCnt.textContent !== '永远相伴') nextCnt.textContent = '永远相伴';
-                if (fill && fill.style.width !== '100%') fill.style.width = '100%';
-                pct = 100;
-            }
-
-            // HUD Circular Gauge Ring (Circumference = 2 * PI * 40 ≈ 251.33)
-            if (gaugeRing) {
-                const offset = Math.max(0, Math.min(251.33, 251.33 * (1 - pct / 100)));
-                const offsetStr = offset.toFixed(2);
-                if (gaugeRing.dataset.lastOffset !== offsetStr) {
-                    gaugeRing.dataset.lastOffset = offsetStr;
-                    gaugeRing.style.strokeDashoffset = offsetStr;
-                }
-            }
-            if (gaugePct) {
-                const pctStr = `${pct.toFixed(0)}%`;
-                if (gaugePct.textContent !== pctStr) gaugePct.textContent = pctStr;
-            }
             if (vitalPulse) {
                 const pulseBpm = 72 + Math.round(Math.sin(now.getTime() / 1500) * 3);
                 vitalPulse.innerHTML = `${pulseBpm} <small>BPM</small>`;
@@ -670,107 +601,6 @@
             } catch(e) {
                 return '虚拟纪元吉祥日';
             }
-        }
-
-        let showCompletedMilestones = (function() {
-            try { return localStorage.getItem('car_show_completed_milestones') === 'true'; } catch(e) { return false; }
-        })();
-
-        function toggleCompletedMilestones() {
-            showCompletedMilestones = !showCompletedMilestones;
-            try {
-                localStorage.setItem('car_show_completed_milestones', showCompletedMilestones ? 'true' : 'false');
-            } catch(e) {}
-            renderMilestones();
-        }
-
-        function renderMilestones() {
-            const start = new Date(START_DATE);
-            const now = new Date();
-            const days = Math.floor((now - start) / 86400000);
-            const listEl = document.getElementById('car-ms-list');
-            if (!listEl) return;
-
-            let reachedHtml = '';
-            let unreachedHtml = '';
-            let reachedCount = 0;
-            let currentGoal = null;
-
-            // Built-in milestones
-            MILESTONES.forEach(m => {
-                const reached = days >= m.days;
-                const isNext = !reached && !currentGoal;
-                if (isNext) currentGoal = m;
-
-                const mDate = new Date(start.getTime() + m.days * 86400000);
-                const dateStr = `${mDate.getFullYear()}/${String(mDate.getMonth()+1).padStart(2,'0')}/${String(mDate.getDate()).padStart(2,'0')}`;
-
-                if (reached) {
-                    reachedCount++;
-                    reachedHtml += `<div class="car-ms-row reached">
-                        <div class="ms-row-left">
-                            <span>✅</span>
-                            <span>${m.label}</span>
-                        </div>
-                        <div class="ms-row-right">
-                            <span class="ms-date">${dateStr}</span>
-                            <span class="ms-pill">已达成</span>
-                        </div>
-                    </div>`;
-                } else {
-                    const statusBadge = isNext 
-                        ? `<span class="ms-pill in-progress-pill">进行中 · 剩 ${m.days - days} 天</span>` 
-                        : `<span class="ms-pill">剩 ${m.days - days} 天</span>`;
-                    unreachedHtml += `<div class="car-ms-row ${isNext ? 'next in-progress' : ''}">
-                        <div class="ms-row-left">
-                            <span>${isNext ? '🎯' : '⏳'}</span>
-                            <span class="${isNext ? 'in-progress-title' : ''}">${m.label}</span>
-                        </div>
-                        <div class="ms-row-right">
-                            <span class="ms-date">${dateStr}</span>
-                            ${statusBadge}
-                        </div>
-                    </div>`;
-                }
-            });
-
-            // Custom anniversaries
-            let customHtml = '';
-            const custom = getCustomAnniversaries();
-            if (custom.length > 0) {
-                custom.forEach((c) => {
-                    const cDate = new Date(c.date + ' 00:00:00');
-                    const diffDays = Math.floor((now - cDate) / 86400000);
-                    const isPast = diffDays >= 0;
-                    customHtml += `<div class="car-ms-row" style="border-left-color:var(--car-accent2); background:rgba(255,107,181,0.06);">
-                        <div class="ms-row-left">
-                            <span>${c.icon || '💖'}</span>
-                            <span>${c.name}</span>
-                        </div>
-                        <div class="ms-row-right">
-                            <span class="ms-date">${c.date}</span>
-                            <span class="ms-pill" style="background:rgba(255,107,181,0.2); color:var(--car-accent2);">${isPast ? `已过 ${diffDays} 天` : `倒计时 ${-diffDays} 天`}</span>
-                        </div>
-                    </div>`;
-                });
-            }
-
-            let fullHtml = '';
-            if (reachedCount > 0) {
-                fullHtml += `<div class="car-ms-fold-toggle" onclick="toggleCompletedMilestones()" title="点击${showCompletedMilestones ? '收起' : '展开查看'}已达成历程">
-                    <div class="fold-left">
-                        <span class="fold-icon">🏆</span>
-                        <span class="fold-title">已达成历程</span>
-                        <span class="fold-badge">${reachedCount} 项</span>
-                    </div>
-                    <span class="fold-arrow">${showCompletedMilestones ? '收起 ▴' : '展开回顾 ▾'}</span>
-                </div>`;
-                if (showCompletedMilestones) {
-                    fullHtml += `<div class="car-ms-completed-group">${reachedHtml}</div>`;
-                }
-            }
-            fullHtml += unreachedHtml + customHtml;
-            listEl.innerHTML = fullHtml;
         }
 
         // --- Slide to Unlock Gesture ---
@@ -853,7 +683,7 @@
                     return;
                 }
                 // Allow unhindered native touch scrolling in any scrollable card, modal, or list
-                if (e.target.closest('.car-milestone-scroller, .car-milestone-card, .car-modal, .car-wp-grid, input, textarea, select')) {
+                if (e.target.closest('.car-modal, .car-wp-grid, input, textarea, select')) {
                     return;
                 }
                 // Disallow dragging/pulling non-scrollable parts of the lockscreen on iOS
@@ -979,16 +809,6 @@
             const textEl = track ? track.querySelector('.car-slider-text') : null;
             if (textEl) { textEl.style.transition = 'opacity .28s ease'; textEl.style.opacity = '1'; }
         }
-        function openAddAnniversaryModal() {
-            closeMenuModal();
-            document.getElementById('car-add-modal').classList.add('active');
-        }
-        function closeAddAnniversaryModal() {
-            document.getElementById('car-add-modal').classList.remove('active');
-            window.scrollTo(0, 0);
-            document.documentElement.scrollTop = 0;
-            document.body.scrollTop = 0;
-        }
         function closeModalOnBg(e) {
             if (e.target.classList.contains('car-modal-overlay')) {
                 e.target.classList.remove('active');
@@ -996,23 +816,6 @@
                 document.documentElement.scrollTop = 0;
                 document.body.scrollTop = 0;
             }
-        }
-
-        function saveNewAnniversary() {
-            const name = document.getElementById('add-anni-name').value.trim();
-            const date = document.getElementById('add-anni-date').value;
-            const icon = document.getElementById('add-anni-icon').value.trim() || '💖';
-
-            if (!name || !date) {
-                alert('请填写纪念日名称和有效日期！');
-                return;
-            }
-
-            const list = getCustomAnniversaries();
-            list.push({ id: 'custom_' + Date.now(), name, date, icon });
-            saveCustomAnniversaries(list);
-            closeAddAnniversaryModal();
-            showToast('✓ 纪念日添加成功！');
         }
 
         // --- Minimalist Mode (Clean Time, Date, Lunar, Custom Wallpaper) ---
@@ -1243,7 +1046,6 @@
             initTopActionsToggle();
             loadBatteryData();
             updateDisplay();
-            renderMilestones();
             if (displayTimer) clearInterval(displayTimer);
             displayTimer = setInterval(updateDisplay, 30);
             initSlider();
@@ -1344,7 +1146,6 @@
         window.detectScreenGeometry = detectScreenGeometry;
         window.setScreenGeometry = setScreenGeometry;
         window.applyScreenGeometry = applyScreenGeometry;
-        window.toggleCompletedMilestones = toggleCompletedMilestones;
         window.setWallpaperFit = setWallpaperFit;
         window.selectWallpaperFit = selectWallpaperFit;
         window.applyWallpaperFit = applyWallpaperFit;
