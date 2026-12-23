@@ -3160,3 +3160,19 @@ body.car-bars-hidden #xmas-entry{opacity:0!important;transform:translateY(-160%)
 
 /* === 2026-12-23 顶/底栏去长条: 背景透明, 只留胶囊悬浮 === */
 .car-top-bar,.car-bottom-bar{background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+
+/* === 2026-12-23 时分数字上色修复 v9.4.24.9750 ===
+   根源: 旧渐变 雪绒白→浅tint→粉彩accent→粉彩accent2 全浅色, 浅底+深投影洗成灰棕;
+   秒/冒号/徽标用饱和 --clk-colon/--clk-pa 所以有色。时分改走同套饱和色。 */
+.car-digital-clock{background:linear-gradient(180deg,#ffffff 0%,var(--clk-colon,#ff8fb8) 42%,var(--clk-pa,#c95a3a) 88%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;color:transparent!important;
+  filter:drop-shadow(0 3px 3px rgba(35,22,45,.8)) drop-shadow(0 0 22px var(--clk-colon,#ff8fb8))!important;text-shadow:none!important}
+.car-clock-box::before{background:radial-gradient(ellipse 44% 60% at 50% 60%,rgba(var(--clk-ear,255,150,188),.98),rgba(var(--clk-ear,255,150,188),0) 74%),linear-gradient(180deg,var(--clk-colon,#ff8fb8) 0%,#fff3e2 70%,rgba(255,240,246,.96) 100%)!important}
+.car-digital-date{color:#fffdf6!important;text-shadow:0 2px 8px rgba(35,22,45,.85),0 0 3px rgba(35,22,45,.9)!important}
+
+/* 兔耳完整露出: 主网格 overflow-y:auto 会裁掉上探52px的兔耳, 给时钟卡留上边距 */
+.car-clock-box{margin-top:72px!important;overflow:visible!important}
+#car-root.car-minimalist-mode .car-clock-box{margin-top:72px!important}
+.car-hero-col{overflow:visible!important;padding-top:8px}
+.car-main-grid{overflow:visible!important}

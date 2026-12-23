@@ -1719,7 +1719,7 @@
             const overlay = document.getElementById('car-wallpaper-overlay');
             const lbl = document.getElementById('wp-dim-val');
             if (lbl) lbl.textContent = pct + '%';
-            if (overlay) { const a = pct / 100; overlay.style.background = `linear-gradient(180deg, rgba(5,8,17,${a}) 0%, transparent 22%, transparent 78%, rgba(5,8,17,${a}) 100%), linear-gradient(90deg, rgba(5,8,17,${a * 0.8}) 0%, transparent 42%)`; }
+            if (overlay) { const a = pct / 100; overlay.style.background = `linear-gradient(180deg, rgba(5,8,17,${a * 0.35}) 0%, transparent 14%, transparent 86%, rgba(5,8,17,${a * 0.35}) 100%), linear-gradient(90deg, rgba(5,8,17,${a * 0.25}) 0%, transparent 30%)`; }
             localStorage.setItem('car_wp_dim', pct);
         }
 
