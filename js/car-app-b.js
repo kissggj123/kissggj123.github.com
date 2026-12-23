@@ -187,7 +187,7 @@
             const fit = localStorage.getItem('car_wp_fit') || 'fill';
             updateWallpaperFitUI(fit);
 
-            const dim = localStorage.getItem('car_wp_dim') || '45';
+            const dim = localStorage.getItem('car_wp_dim') || '15'; // 极简座舱壁纸为主, 默认少压暗
             const dimSlider = document.getElementById('slider-wp-dim');
             if (dimSlider) dimSlider.value = dim;
             const dimVal = document.getElementById('wp-dim-val');
@@ -851,11 +851,11 @@
         // left-glass: 小组件收拢左侧+毛玻璃(默认, 不挡壁纸右侧主体)
         // right-glass: 原左右分栏+毛玻璃; classic: 原布局原样式
         function applyWidgetLayout(mode) {
-            if (['left-glass', 'right-glass', 'classic'].indexOf(mode) < 0) mode = 'left-glass';
+            if (['left-glass', 'right-glass'].indexOf(mode) < 0) mode = 'left-glass'; // 经典/标准布局已移除, 旧存储迁移到左侧玻璃
             const root = document.getElementById('car-root');
             if (root) {
                 root.classList.toggle('car-widgets-left', mode === 'left-glass');
-                root.classList.toggle('car-widgets-glass', mode !== 'classic');
+                root.classList.add('car-widgets-glass');
             }
             document.querySelectorAll('.wp-widget-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.id === 'wp-widget-' + mode);
@@ -866,7 +866,7 @@
         function setWidgetLayout(mode) {
             mode = applyWidgetLayout(mode);
             localStorage.setItem('car_wp_widget_layout', mode);
-            showToast(mode === 'left-glass' ? '🪟 小组件: 左侧玻璃' : (mode === 'right-glass' ? '✨ 小组件: 原布局玻璃' : '🚗 小组件: 经典原样'));
+            showToast(mode === 'left-glass' ? '🪟 小组件: 左侧玻璃' : '✨ 小组件: 原布局玻璃');
         }
 
         // --- Smart Cockpit Display Geometry Engine ---
@@ -1064,7 +1064,7 @@
             prefetchRemainingWallpapers();
 
             // Initialize dimmer and blur from storage
-            const dim = localStorage.getItem('car_wp_dim') || '45';
+            const dim = localStorage.getItem('car_wp_dim') || '15'; // 极简座舱壁纸为主, 默认少压暗
             updateWallpaperDim(dim);
             const blur = localStorage.getItem('car_wp_blur') || '1';
             updateWallpaperBlur(blur);
@@ -1072,7 +1072,7 @@
 
             // Apply minimalist lockscreen mode if URL param or saved
             const urlParams = new URLSearchParams(location.search);
-            const initMin = urlParams.get('minimalist') === '1' || localStorage.getItem('car_minimalist_mode') === 'true';
+            const initMin = urlParams.get('minimalist') !== '0' && localStorage.getItem('car_minimalist_mode') !== 'false'; // 新座舱默认极简
             applyMinimalistMode(initMin);
             applyWidgetLayout(localStorage.getItem('car_wp_widget_layout') || 'left-glass');
 
