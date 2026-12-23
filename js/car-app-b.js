@@ -551,7 +551,7 @@
             const m = String(now.getMinutes()).padStart(2, '0');
             const s = String(now.getSeconds()).padStart(2, '0');
             const clockEl = document.getElementById('car-clock');
-            const clockHtml = `${h}<span class="car-clock-colon">:</span>${m}<span class="car-clock-sec"><span class="car-clock-colon">:</span>${s}</span>`;
+            const clockHtml = `<span class="car-clock-num">${h}</span><span class="car-clock-colon">:</span><span class="car-clock-num">${m}</span><span class="car-clock-sec"><span class="car-clock-colon">:</span>${s}</span>`;
             if (clockEl && clockEl.innerHTML !== clockHtml) clockEl.innerHTML = clockHtml;
 
             // OLED Anti-Burn-In: periodic discrete micro-shift (1-2px) at the start of each minute
