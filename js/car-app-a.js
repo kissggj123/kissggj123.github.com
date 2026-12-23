@@ -1215,7 +1215,7 @@
         }
 
         // 壁纸源可配置: 本地(GitHub Pages)优先, raw 回退; beta 源确定后加到数组首位即可
-        window.WP_SOURCES = window.WP_SOURCES || ['', 'https://raw.githubusercontent.com/kissggj123/kissggj123.github.com/master/'];
+        window.WP_SOURCES = window.WP_SOURCES || ['https://beta.menglolita.com/car-wallpaper/v1/', '', 'https://raw.githubusercontent.com/kissggj123/kissggj123.github.com/master/'];
         let wpBase = '';
         function fetchWallpaperManifest(showNotice) {
             // 实时读取 manifest 为唯一来源 (2026-12-23): 不再扫文件夹/合并旧清单,
@@ -1327,6 +1327,11 @@
             } catch(e) {}
 
             const fetchOpts = signal ? { signal } : {};
+            if (cur.sources && cur.sources[0] && /^https?:/.test(cur.sources[0])) {
+                try { const r = await fetch(cur.sources[0], fetchOpts); if (!r.ok) throw new Error('HTTP ' + r.status);
+                    const b = await r.blob(); storeWallpaperBlob(cur.file, b); return b;
+                } catch(e) { /* 回退 b64 分片 */ }
+            }
             if (cur.b64 && cur.parts) {
                 const total = cur.size || 0;
                 const partLoaded = new Array(cur.parts).fill(0);
