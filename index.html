@@ -618,11 +618,11 @@ body.car-bars-hidden #xmas-entry{opacity:0!important;visibility:hidden!important
 #bcos-diag{position:fixed;left:10px;bottom:10px;z-index:999999;background:rgba(0,0,0,.55);color:#9fe8a9;font:12px/1.5 monospace;padding:4px 10px;border-radius:8px;pointer-events:auto;cursor:pointer;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script>
-/* v9.4.31.9757 壳内联自动隐藏看门狗+诊断: 不依赖 beta JS 是否拉到/版本新旧,
+/* v9.4.32.9758 壳内联自动隐藏看门狗+诊断: 不依赖 beta JS 是否拉到/版本新旧,
    车机网络慢走缓存壳/回退旧JS 时也能 5 秒隐藏状态栏、时钟微淡。ES5 兼容旧车机浏览器。 */
 (function(){
-  var VER='v9.4.31.9757', last=Date.now(), diagEl=null;
-  try{ if(localStorage.getItem('car_autohide_v9757')!=='1'){localStorage.setItem('car_autohide_v9757','1');localStorage.setItem('car_autohide_bars','true');} }catch(e){}
+  var VER='v9.4.32.9758', last=Date.now(), diagEl=null;
+  try{ if(localStorage.getItem('car_autohide_v9758')!=='1'){localStorage.setItem('car_autohide_v9758','1');localStorage.setItem('car_autohide_bars','true');} }catch(e){}
   function enabled(){ try{return localStorage.getItem('car_autohide_bars')!=='false';}catch(e){return true;} }
   function root(){ return document.getElementById('bcos-car-lockscreen')||document.getElementById('car-root'); }
   function modal(){ return !!document.querySelector('.car-modal-overlay.active'); }
@@ -633,8 +633,8 @@ body.car-bars-hidden #xmas-entry{opacity:0!important;visibility:hidden!important
     try{
       var q=new URLSearchParams(location.search).get('diag');
       if(q==='1')return true; if(q==='0')return false;
-      return localStorage.getItem('car_diag')!=='0';
-    }catch(e){ return true; }
+      return localStorage.getItem('car_diag')==='1';
+    }catch(e){ return false; }
   }
   function ensureDiag(){
     if(!diagOn()){ if(diagEl)diagEl.style.display='none'; return; }

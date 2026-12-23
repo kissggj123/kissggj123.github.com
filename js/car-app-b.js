@@ -664,7 +664,7 @@
         }
 
         // --- 顶栏/底栏自动隐藏: 无操作5秒淡出, 触摸/点击/滑动唤回 (默认开, 设置可关) ---
-        function autoHideBarsEnabled() { if(localStorage.getItem('car_autohide_v9757')!=='1'){localStorage.setItem('car_autohide_v9757','1');localStorage.setItem('car_autohide_bars','true');} return localStorage.getItem('car_autohide_bars') !== 'false'; }
+        function autoHideBarsEnabled() { if(localStorage.getItem('car_autohide_v9758')!=='1'){localStorage.setItem('car_autohide_v9758','1');localStorage.setItem('car_autohide_bars','true');} return localStorage.getItem('car_autohide_bars') !== 'false'; }
         function updateAutoHideButton() {
             const btn = document.getElementById('toggle-autohide-btn');
             if (btn) btn.textContent = autoHideBarsEnabled() ? '已开启 (5秒隐藏)' : '已关闭 (常显)';
