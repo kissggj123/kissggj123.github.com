@@ -733,29 +733,36 @@
             if (heroCard && heroCard.style.transform) heroCard.style.transform = '';
         }
 
+        // --- 顶栏/底栏自动隐藏: 无操作5秒淡出, 触摸/点击/滑动唤回 (默认开, 设置可关) ---
+        function autoHideBarsEnabled() { return localStorage.getItem('car_autohide_bars') !== 'false'; }
+        function updateAutoHideButton() {
+            const btn = document.getElementById('toggle-autohide-btn');
+            if (btn) btn.textContent = autoHideBarsEnabled() ? '已开启 (5秒隐藏)' : '已关闭 (常显)';
+        }
+        function toggleAutoHideBars() {
+            const next = !autoHideBarsEnabled();
+            localStorage.setItem('car_autohide_bars', next ? 'true' : 'false');
+            updateAutoHideButton();
+            showToast(next ? '🫥 已开启顶栏/底栏自动隐藏 (触摸唤回)' : '📌 顶栏/底栏常显');
+            resetAutoFade();
+        }
+        window.toggleAutoHideBars = toggleAutoHideBars;
+
         function resetAutoFade() {
             const root = document.getElementById('bcos-car-lockscreen') || document.getElementById('car-root');
             if (!root) return;
             lastInteractionTime = Date.now();
             resetPixelShift();
-            if (root.classList.contains('car-idle-dimmed')) {
-                root.classList.remove('car-idle-dimmed');
-            }
-
-            const topBar = document.getElementById('car-top-bar');
-            const bottomBar = document.getElementById('car-bottom-bar');
-            if (topBar && topBar.style.opacity !== '1') topBar.style.opacity = '1';
-            if (bottomBar && bottomBar.style.opacity !== '1') bottomBar.style.opacity = '1';
-
+            root.classList.remove('car-idle-dimmed');
+            root.classList.remove('car-bars-hidden');
             clearTimeout(hideTimer);
+            if (!autoHideBarsEnabled()) return;
             hideTimer = setTimeout(() => {
                 const anyModalActive = document.querySelector('.car-modal-overlay.active');
-                if (!anyModalActive) {
-                    if (topBar) topBar.style.opacity = '0.35';
-                    if (bottomBar) bottomBar.style.opacity = '0.15';
-                    if (root) root.classList.add('car-idle-dimmed');
-                }
-            }, 6000);
+                if (anyModalActive) { resetAutoFade(); return; } // 弹窗开着不藏, 关了再计时
+                root.classList.add('car-bars-hidden');
+                root.classList.add('car-idle-dimmed');
+            }, 5000);
         }
 
         window.addEventListener('mousemove', resetAutoFade, { passive: true });
@@ -763,6 +770,8 @@
         window.addEventListener('touchmove', resetAutoFade, { passive: true });
         window.addEventListener('click', resetAutoFade, { passive: true });
         window.addEventListener('keydown', resetAutoFade, { passive: true });
+        window.addEventListener('wheel', resetAutoFade, { passive: true });
+        updateAutoHideButton(); resetAutoFade();
 
         // Double-click/tap background to toggle unlock or quick switch
         let lastTap = 0;

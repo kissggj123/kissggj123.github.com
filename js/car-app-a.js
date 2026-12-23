@@ -30,6 +30,13 @@
         window.safeRemoveItem = safeRemoveItem;
 
 
+        const THEMES = [
+            { id: 'theme-xpeng', name: '小鹏赛博 · 霓虹青' },
+            { id: 'theme-bunny', name: '棉花糖兔 · 梦幻粉' },
+            { id: 'theme-aurora', name: '极光深空 · 翡翠绿' },
+            { id: 'theme-carbon', name: '运动竞速 · 烈焰红' },
+            { id: 'theme-stealth', name: '极简护眼 · OLED黑' }
+        ];
 
         const COMPANION_QUOTES = [
             "清晨的第一缕阳光洒向车窗，兔可可已为您准备好今日份的元气与好运！",
@@ -60,14 +67,33 @@
             }, 2400);
         }
 
-        // 旧氛围主题已移除 (2026-12-23): 主题只由壁纸全套座舱主题决定
+        // --- Theme Management ---
+        let currentThemeIdx = 0;
         function loadSavedTheme() {
-            try { localStorage.removeItem('bcos_car_theme'); } catch(e) {}
-            ['theme-xpeng','theme-bunny','theme-aurora','theme-carbon','theme-stealth'].forEach(c=>{
-                document.body.classList.remove(c);
-                const r=document.getElementById('car-root'); if(r) r.classList.remove(c);
-            });
+            const saved = localStorage.getItem('bcos_car_theme');
+            const idx = THEMES.findIndex(t => t.id === saved);
+            if (idx !== -1) currentThemeIdx = idx;
+            applyTheme();
         }
+        function applyTheme() {
+            const carRoot = document.getElementById('car-root') || document.getElementById('bcos-car-lockscreen');
+            if (carRoot) {
+                THEMES.forEach(theme => carRoot.classList.remove(theme.id));
+                carRoot.classList.add(THEMES[currentThemeIdx].id);
+            }
+            // Safely update body theme class using classList without replacing existing classes (like bcos-carlock-active)
+            THEMES.forEach(theme => document.body.classList.remove(theme.id));
+            document.body.classList.add(THEMES[currentThemeIdx].id);
+            const badge = document.getElementById('car-theme-name');
+            /* 主题名由壁纸 themeName 驱动 */
+            localStorage.setItem('bcos_car_theme', THEMES[currentThemeIdx].id);
+        }
+        function cycleTheme() {
+            currentThemeIdx = (currentThemeIdx + 1) % THEMES.length;
+            applyTheme();
+            showToast('已切换氛围主题: ' + THEMES[currentThemeIdx].name);
+        }
+
         // --- Top Bar Buttons Toggle (User Request: Hide top buttons by default) ---
         function initTopActionsToggle() {
             const show = localStorage.getItem('car_show_top_actions') === 'true';
@@ -1494,86 +1520,20 @@
             dusk:   { glass:'36,26,58',    glassA:0.66, tint:'255,205,190', border:'240,200,220', accent:'#ffb59d', text:'#ffffff', sub:'rgba(255,232,224,0.86)' },
             star:   { glass:'8,14,40',     glassA:0.66, tint:'170,200,255', border:'160,190,255', accent:'#9db8ff', text:'#f4f7ff', sub:'rgba(200,216,255,0.84)' }
         };
-        // 30套专属座舱配色: 每张壁纸一套, 贯穿全部组件
-        const WP_PALETTES = {
-            'purple_rabbit_et5t':{accent:'#ffc48c',accent2:'#ff9d9d',glass:'34,30,46',tint:'255,244,230',border:'255,236,214'},
-            'et5t_coast_sunset':{accent:'#ffb066',accent2:'#ff7e67',glass:'46,28,24',tint:'255,214,170',border:'255,205,160'},
-            'et5t_city_neon':{accent:'#6ee7ff',accent2:'#c084fc',glass:'10,14,38',tint:'150,190,255',border:'140,200,255'},
-            'et5t_sakura':{accent:'#ffb7d1',accent2:'#ffd9a0',glass:'58,34,48',tint:'255,214,228',border:'255,205,224'},
-            'et5t_star_camp':{accent:'#9db8ff',accent2:'#6ee7c8',glass:'8,14,40',tint:'170,200,255',border:'160,190,255'},
-            'et5t_sand_drift':{accent:'#ffbe78',accent2:'#ff8a5c',glass:'62,38,18',tint:'255,220,170',border:'255,210,150'},
-            'et5t_dune_rally':{accent:'#ffd166',accent2:'#ff9d6e',glass:'58,40,16',tint:'255,228,180',border:'255,218,160'},
-            'et5t_rally_track':{accent:'#ff6e5c',accent2:'#ffd166',glass:'34,28,36',tint:'255,205,190',border:'255,190,170'},
-            'et5t_rally_paddock':{accent:'#c4a8ff',accent2:'#ffb59d',glass:'36,26,58',tint:'225,205,255',border:'215,195,255'},
-            'et5t_snow_plain':{accent:'#a8dcff',accent2:'#ffffff',glass:'24,44,66',tint:'205,235,255',border:'190,225,255'},
-            'et5t_ice_lake':{accent:'#5eead4',accent2:'#a8dcff',glass:'12,42,52',tint:'190,245,235',border:'170,235,225'},
-            'et5t_rainforest':{accent:'#8fe3ae',accent2:'#d9f99d',glass:'14,40,30',tint:'190,240,205',border:'170,230,190'},
-            'et5t_canyon':{accent:'#ff9d6e',accent2:'#ffc48c',glass:'56,30,20',tint:'255,215,185',border:'255,200,170'},
-            'et5t_volcano':{accent:'#ff5c47',accent2:'#ffb066',glass:'40,20,22',tint:'255,200,180',border:'255,185,165'},
-            'et5t_aurora':{accent:'#a78bfa',accent2:'#5eead4',glass:'22,20,52',tint:'215,205,255',border:'200,190,255'},
-            'et5t_galaxy_peak':{accent:'#8ab8ff',accent2:'#c4a8ff',glass:'10,16,44',tint:'185,210,255',border:'170,200,255'},
-            'et5t_lake_mist':{accent:'#9fd8d2',accent2:'#cfe8ff',glass:'26,46,52',tint:'210,240,238',border:'195,230,228'},
-            'et5t_bamboo':{accent:'#7ed491',accent2:'#d9f99d',glass:'16,44,30',tint:'200,245,210',border:'180,235,195'},
-            'et5t_maple':{accent:'#ff8a6e',accent2:'#ffd166',glass:'52,28,24',tint:'255,214,190',border:'255,200,175'},
-            'et5t_lavender':{accent:'#c4a8ff',accent2:'#ffb7d1',glass:'42,32,64',tint:'228,214,255',border:'218,200,255'},
-            'et5t_sunflower':{accent:'#ffd76e',accent2:'#ffb066',glass:'52,42,16',tint:'255,240,190',border:'255,230,170'},
-            'et5t_port':{accent:'#ffb59d',accent2:'#8ab8ff',glass:'30,30,54',tint:'255,220,205',border:'240,210,225'},
-            'et5t_airport':{accent:'#7ec8ff',accent2:'#a8f0ff',glass:'16,34,58',tint:'200,232,255',border:'185,222,255'},
-            'et5t_oldtown':{accent:'#e8c39e',accent2:'#ffb59d',glass:'44,34,28',tint:'245,228,205',border:'238,218,195'},
-            'et5t_future_city':{accent:'#e879f9',accent2:'#6ee7ff',glass:'26,14,48',tint:'240,200,255',border:'230,185,255'},
-            'et5t_sea_bridge':{accent:'#6ec8ff',accent2:'#5eead4',glass:'14,38,62',tint:'195,232,255',border:'180,222,255'},
-            'et5t_island_palm':{accent:'#5eead4',accent2:'#ffd9a0',glass:'12,46,44',tint:'195,245,232',border:'175,235,222'},
-            'et5t_desert_highway':{accent:'#ffc478',accent2:'#ff9d6e',glass:'60,40,20',tint:'255,224,180',border:'255,214,165'},
-            'et5t_snow_rally':{accent:'#ff7e7e',accent2:'#a8dcff',glass:'38,30,44',tint:'255,225,220',border:'245,215,225'},
-            'et5t_sunset_bridge':{accent:'#ffab6e',accent2:'#ff7e9d',glass:'48,28,34',tint:'255,220,190',border:'255,208,180'}
-        };
-        // 每套主题组件位置: 按壁纸构图避开车身/兔子主体, 落留白区
-        const WP_LAYOUT = {
-            purple_rabbit_et5t:'left', et5t_coast_sunset:'left-top', et5t_city_neon:'left-top',
-            et5t_sakura:'left-low', et5t_star_camp:'left-top', et5t_sand_drift:'left-top',
-            et5t_dune_rally:'right-low', et5t_rally_track:'left-top', et5t_rally_paddock:'left',
-            et5t_snow_plain:'left-low', et5t_ice_lake:'left-top', et5t_rainforest:'right-low',
-            et5t_canyon:'left-top', et5t_volcano:'left', et5t_aurora:'left-low',
-            et5t_galaxy_peak:'left-top', et5t_lake_mist:'right-low', et5t_bamboo:'left',
-            et5t_maple:'left-top', et5t_lavender:'left-top', et5t_sunflower:'left-top',
-            et5t_port:'left', et5t_airport:'left-low', et5t_oldtown:'right-low',
-            et5t_future_city:'left-top', et5t_sea_bridge:'left-low', et5t_island_palm:'left-top',
-            et5t_desert_highway:'right-low', et5t_snow_rally:'left-top', et5t_sunset_bridge:'left'
-        };
         function applyWallpaperTheme(cur) {
-            const base = WP_THEMES[(cur && cur.theme) || 'snow'] || WP_THEMES.snow;
-            const p = (cur && WP_PALETTES[cur.id]) || {};
-            const t = Object.assign({}, base, p);
+            const t = WP_THEMES[(cur && cur.theme) || 'snow'] || WP_THEMES.snow;
             const root = document.getElementById('car-root') || document.getElementById('bcos-car-lockscreen') || document.body;
-            const targets = [document.documentElement, document.body, root].filter(Boolean);
-            const hexRgb = h => { const n=parseInt(h.slice(1),16); return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255); };
-            const accRgb = hexRgb(t.accent), acc2Rgb = hexRgb(t.accent2 || t.accent);
-            targets.forEach(el => {
-                el.dataset.wpTheme = (cur && cur.id) || (cur && cur.theme) || 'snow';
-                el.dataset.wpLayout = (cur && WP_LAYOUT[cur.id]) || 'left';
-                const s = el.style;
-                s.setProperty('--wp-glass-rgb', t.glass);
-                s.setProperty('--wp-glass-alpha', 0.66);
-                s.setProperty('--wp-tint-rgb', t.tint);
-                s.setProperty('--wp-border-rgb', t.border);
-                s.setProperty('--wp-accent', t.accent);
-                s.setProperty('--wp-accent-rgb', accRgb);
-                s.setProperty('--wp-accent2', t.accent2 || t.accent);
-                s.setProperty('--wp-accent2-rgb', acc2Rgb);
-                s.setProperty('--wp-text', '#ffffff');
-                s.setProperty('--wp-text-sub', 'rgba('+t.tint+',0.88)');
-                // 既有组件变量同步换色: 顶栏/胶囊/dock/按钮/进度/电池/弹窗全套跟随
-                s.setProperty('--car-accent', t.accent);
-                s.setProperty('--car-accent2', t.accent2 || t.accent);
-                s.setProperty('--car-glow', 'rgba('+accRgb+',0.45)');
-                s.setProperty('--car-panel', 'rgba('+t.glass+',0.78)');
-                s.setProperty('--car-border', 'rgba('+t.border+',0.45)');
-                s.setProperty('--car-text', '#ffffff');
-                s.setProperty('--car-text-dim', 'rgba('+t.tint+',0.82)');
-            });
-            const meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content', t.accent);
-            const tn=document.getElementById('car-theme-name');
-            if(tn) tn.innerHTML='<span class="theme-dot"></span>'+((cur&&cur.themeName)||(cur&&cur.name)||'');
+            if (!root) return;
+            root.dataset.wpTheme = (cur && cur.theme) || 'snow';
+            const s = root.style;
+            s.setProperty('--wp-glass-rgb', t.glass);
+            s.setProperty('--wp-glass-alpha', t.glassA);
+            s.setProperty('--wp-tint-rgb', t.tint);
+            s.setProperty('--wp-border-rgb', t.border);
+            s.setProperty('--wp-accent', t.accent);
+            s.setProperty('--wp-text', t.text);
+            s.setProperty('--wp-text-sub', t.sub);
+            const tn=document.getElementById('car-theme-name'); if(tn) tn.textContent=(cur&&cur.themeName)||(cur&&cur.name)||'';
         }
         function applyCurrentWallpaper() {
             const mode = localStorage.getItem('car_wp_mode') || 'slideshow';
@@ -1581,7 +1541,7 @@
             const badge = document.getElementById('car-wp-badge-txt');
             if (!layer) return;
 
-            if (allWallpapers.length === 0) {
+            if (mode === 'theme' || allWallpapers.length === 0) {
                 layer.classList.remove('active');
                 layer.classList.remove('wp-loading');
                 const amb = document.getElementById('car-wallpaper-ambient');
