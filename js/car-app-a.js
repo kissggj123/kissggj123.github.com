@@ -1214,6 +1214,9 @@
             safeSetItem('car_custom_wallpapers', JSON.stringify(list));
         }
 
+        // 壁纸源可配置: 本地(GitHub Pages)优先, raw 回退; beta 源确定后加到数组首位即可
+        window.WP_SOURCES = window.WP_SOURCES || ['', 'https://raw.githubusercontent.com/kissggj123/kissggj123.github.com/master/'];
+        let wpBase = '';
         function fetchWallpaperManifest(showNotice) {
             // 实时读取 manifest 为唯一来源 (2026-12-23): 不再扫文件夹/合并旧清单,
             // no-store + 时间戳绕 SW/HTTP 缓存; 弹窗打开时也会重新拉取。
@@ -1334,7 +1337,7 @@
                 const jobs = [];
                 for (let i = 1; i <= cur.parts; i++) {
                     const idx = i - 1;
-                    const url = cur.file + '.p' + i;
+                    const url = wpBase + cur.file + '.p' + i;
                     const fetchPart = async (attempt = 0) => {
                         try {
                             const resp = await fetch(url, fetchOpts);
