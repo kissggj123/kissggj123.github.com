@@ -551,7 +551,7 @@
             const m = String(now.getMinutes()).padStart(2, '0');
             const s = String(now.getSeconds()).padStart(2, '0');
             const clockEl = document.getElementById('car-clock');
-            const clockHtml = `${h}:${m}<span class="car-clock-sec">:${s}</span>`;
+            const clockHtml = `${h}<span class="car-clock-colon">:</span>${m}<span class="car-clock-sec"><span class="car-clock-colon">:</span>${s}</span>`;
             if (clockEl && clockEl.innerHTML !== clockHtml) clockEl.innerHTML = clockHtml;
 
             // OLED Anti-Burn-In: periodic discrete micro-shift (1-2px) at the start of each minute
@@ -754,13 +754,13 @@
             lastInteractionTime = Date.now();
             resetPixelShift();
             root.classList.remove('car-idle-dimmed');
-            root.classList.remove('car-bars-hidden');
+            root.classList.remove('car-bars-hidden'); document.body.classList.remove('car-bars-hidden');
             clearTimeout(hideTimer);
             if (!autoHideBarsEnabled()) return;
             hideTimer = setTimeout(() => {
                 const anyModalActive = document.querySelector('.car-modal-overlay.active');
                 if (anyModalActive) { resetAutoFade(); return; } // 弹窗开着不藏, 关了再计时
-                root.classList.add('car-bars-hidden');
+                root.classList.add('car-bars-hidden'); document.body.classList.add('car-bars-hidden');
                 root.classList.add('car-idle-dimmed');
             }, 5000);
         }
