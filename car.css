@@ -2870,3 +2870,42 @@
             .car-widgets-left .car-hero-col,
             .car-widgets-left .car-side-col { grid-column: 1; }
         }
+
+        /* === 壁纸主题适配 + 时钟改进 (2026-12-23) ===
+           JS applyWallpaperTheme 按当前壁纸写入 --wp-* 变量;
+           无变量时回退雪山日出暖调, 与旧版一致。既有 theme-* 氛围主题不受影响。 */
+        .car-widgets-glass .car-widget-card,
+        .car-widgets-glass .car-hero-card {
+            background: linear-gradient(145deg, rgba(var(--wp-tint-rgb, 255,244,230), 0.16) 0%, rgba(255,255,255,0.05) 100%),
+                        rgba(var(--wp-glass-rgb, 34,30,46), var(--wp-glass-alpha, 0.30));
+            border: 1px solid rgba(var(--wp-border-rgb, 255,236,214), 0.38);
+            color: var(--wp-text, #fff);
+            transition: background .8s ease, border-color .8s ease, color .8s ease;
+        }
+        .car-widgets-glass .car-widget-card:hover,
+        .car-widgets-glass .car-hero-card:hover {
+            border-color: rgba(var(--wp-border-rgb, 255,224,188), 0.60);
+            box-shadow: 0 16px 40px rgba(10,8,24,0.42), inset 0 1px 0 rgba(255,255,255,0.35),
+                        0 0 22px rgba(var(--wp-tint-rgb, 255,196,140), 0.20);
+        }
+        /* 时钟: 左侧玻璃面板承载, 数字白色高对比 + 主题色光晕, 日期副色 */
+        .car-widgets-left .car-clock-box {
+            background: linear-gradient(145deg, rgba(var(--wp-tint-rgb, 255,244,230), 0.14), rgba(255,255,255,0.04)),
+                        rgba(var(--wp-glass-rgb, 34,30,46), calc(var(--wp-glass-alpha, 0.30) * 0.82));
+            border: 1px solid rgba(var(--wp-border-rgb, 255,236,214), 0.30);
+            border-radius: 22px;
+            padding: clamp(.8rem, 2vh, 1.3rem) clamp(1rem, 2vw, 1.6rem);
+            backdrop-filter: blur(22px) saturate(165%);
+            -webkit-backdrop-filter: blur(22px) saturate(165%);
+            box-shadow: 0 14px 36px rgba(10,8,24,0.32), inset 0 1px 0 rgba(255,255,255,0.26);
+            transition: background .8s ease, border-color .8s ease;
+        }
+        .car-widgets-left .car-digital-clock {
+            color: var(--wp-text, #fff);
+            letter-spacing: 2px;
+            text-shadow: 0 2px 18px rgba(0,0,0,0.45), 0 0 30px var(--wp-accent, #ffc48c);
+        }
+        .car-widgets-left .car-digital-date {
+            color: var(--wp-text-sub, rgba(255,240,224,0.82));
+            text-shadow: 0 1px 8px rgba(0,0,0,0.5);
+        }
