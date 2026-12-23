@@ -11,7 +11,7 @@
  * ========================================================================= */
 'use strict';
 
-const VER = 'v9.4.6.9732';
+const VER = 'v9.4.7.9733-shell1';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
@@ -95,7 +95,19 @@ self.addEventListener('fetch', event => {
   /* 新站资产：直通（不 respondWith → 浏览器直接走网络，零缓存干扰） */
   if (url.origin === location.origin && isNewSiteAsset(url)) return;
 
-  /* 跨域请求：直通 */
+  /* beta 资产 (car-site/car-wallpaper): SWR 缓存, beta 断网时壳仍可启动 */
+  if (url.origin === 'https://beta.menglolita.com' &&
+      (url.pathname.startsWith('/car-site/') || url.pathname.startsWith('/car-wallpaper/'))) {
+    if (/version\.json$|manifest\.json$/.test(url.pathname)) return; // 版本/清单永远实时
+    event.respondWith(caches.open(RUNTIME_CACHE).then(function(c){
+      return c.match(req).then(function(hit){
+        var net = fetch(req).then(function(r){ if(r.ok) c.put(req, r.clone()); return r; });
+        return hit || net;
+      });
+    }));
+    return;
+  }
+  /* 其他跨域请求：直通 */
   if (url.origin !== location.origin) return;
 
   /* 热更新覆盖最高优先级（仅对 car 资产生效） */

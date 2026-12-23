@@ -1,103 +1,71 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="车机锁屏">
-    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
-    <meta name="theme-color" content="#050811">
-    <meta name="description" content="兔可可车机锁屏 · BCOS Cockpit Screen 智能座舱锁屏屏保">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="🚗 兔可可车机锁屏 · BCOS Cockpit Screen">
-    <meta property="og:description" content="智能座舱锁屏屏保，常亮防熄屏与防烧屏保护">
-    <meta property="og:image" content="./icon/512.png">
-    <script>
-        if (location.protocol !== 'file:') {
-            const mLink = document.createElement('link');
-            mLink.rel = 'manifest';
-            mLink.href = './manifest-car.json';
-            document.head.appendChild(mLink);
-        }
-    </script>
-    <link rel="icon" type="image/x-icon" href="./favicon.ico">
-    <link rel="apple-touch-icon" href="./icon/512.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="./icon/192.png">
-    <title>🚗 兔可可车机锁屏 · BCOS Cockpit Screen</title>
-    <!-- PWA: 首帧注册 SW 并强制检查更新 (圣诞只加载模式不加载 car-app-b, 不能靠它注册) -->
-    <script>
-        if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-            var hadController = !!navigator.serviceWorker.controller;
-            navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' })
-                .then(function (reg) { reg.update().catch(function () {}); })
-                .catch(function () {});
-            var reloaded = false;
-            navigator.serviceWorker.addEventListener('controllerchange', function () {
-                if (hadController && !reloaded) { reloaded = true; location.reload(); }
-            });
-        }
-    </script>
-
-    <!-- 更新自愈: 线上版本与本地记录不一致时, 清缓存+注销旧SW+重载一次 -->
-    <script>
-        (function () {
-            if (location.protocol.indexOf('http') !== 0) return;
-            fetch('./modules.json?_t=' + Date.now(), { cache: 'no-store' })
-                .then(function (r) { return r.json(); })
-                .then(function (reg) {
-                    var seen = localStorage.getItem('bcos.regVer');
-                    if (seen === reg.version) return;
-                    localStorage.setItem('bcos.regVer', reg.version);
-                    if (!seen) return; // 首次访问不折腾
-                    if (sessionStorage.getItem('bcos.healed') === reg.version) return;
-                    sessionStorage.setItem('bcos.healed', reg.version);
-                    var jobs = [];
-                    if (window.caches) jobs.push(caches.keys().then(function (ks) {
-                        return Promise.all(ks.map(function (k) { return caches.delete(k); }));
-                    }));
-                    if ('serviceWorker' in navigator) jobs.push(
-                        navigator.serviceWorker.getRegistrations().then(function (rs) {
-                            return Promise.all(rs.map(function (r) { return r.unregister(); }));
-                        }));
-                    Promise.all(jobs).catch(function () {}).then(function () {
-                        var u = new URL(location.href);
-                        u.searchParams.set('_r', Date.now());
-                        location.replace(u.href);
-                    });
-                }).catch(function () {});
-        })();
-    </script>
-    <!-- 圣诞模式只加载圣诞元素: 首帧判定, 圣诞模式不加载 car.css 且不渲染锁屏元素 -->
-    <script>
-        (function () {
-            try {
-                var q = new URLSearchParams(location.search).get('christmas');
-                var on = localStorage.getItem('bcos.christmas.on');
-                var pure = localStorage.getItem('bcos.christmas.pure');
-                var d = new Date();
-                var season = d.getMonth() === 11 && d.getDate() <= 26;
-                var xmasOnly = q !== '0' && pure !== '0' &&
-                    (q === '1' || on === '1' || (on !== '0' && season));
-                if (xmasOnly) {
-                    document.documentElement.classList.add('bcos-christmas-only');
-                    document.write('<style>html.bcos-christmas-only body{background:#050811;margin:0}' +
-                        'html.bcos-christmas-only .car-content-layer,' +
-                        'html.bcos-christmas-only .car-modal-overlay{display:none!important}</style>');
-                } else {
-                    document.write('<link rel="stylesheet" href="./car.css">');
-                }
-            } catch (e) {
-                document.write('<link rel="stylesheet" href="./car.css">');
-            }
-        })();
-    </script>
-    <script src="./js/bcos.js"></script>
-    <script src="./js/bcos-pkg.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="车机锁屏">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="theme-color" content="#050811">
+<meta name="description" content="兔可可车机锁屏 · BCOS Cockpit Screen 智能座舱锁屏屏保">
+<link rel="manifest" href="./manifest-car.json">
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
+<link rel="apple-touch-icon" href="./icon/512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon/192.png">
+<title>🚗 兔可可车机锁屏 · BCOS Cockpit Screen</title>
+<script>
+/* GitHub 壳: DOM/存储/PWA 身份留在 so 域; 逻辑资产 beta 优先, 失败回退同源冻结版。
+   参数(?christmas=1 等)与 localStorage/IndexedDB 不换域, 不丢失。 */
+(function(){
+  var BETA='https://beta.menglolita.com/car-site/v1/';
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+    var had=!!navigator.serviceWorker.controller, reloaded=false;
+    navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'})
+      .then(function(r){r.update().catch(function(){});}).catch(function(){});
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(had&&!reloaded){reloaded=true;location.reload();}});
+  }
+  // 圣诞首帧判定 (与完整版一致, 入口保留)
+  try{
+    var q=new URLSearchParams(location.search).get('christmas');
+    var on=localStorage.getItem('bcos.christmas.on'), pure=localStorage.getItem('bcos.christmas.pure');
+    var d=new Date(), season=d.getMonth()===11&&d.getDate()<=26;
+    var xmasOnly=q!=='0'&&pure!=='0'&&(q==='1'||on==='1'||(on!=='0'&&season));
+    window.__BCOS_XMAS_ONLY__=!!xmasOnly;
+    if(xmasOnly){document.documentElement.classList.add('bcos-christmas-only');
+      document.write('<style>html.bcos-christmas-only body{background:#050811;margin:0}html.bcos-christmas-only .car-content-layer,html.bcos-christmas-only .car-modal-overlay{display:none!important}</style>');}
+  }catch(e){}
+  function loadSeq(base,ver,done){
+    window.__BCOS_ASSET_BASE__=base;
+    var files=['js/bcos.js','js/bcos-pkg.js'];
+    if(!window.__BCOS_XMAS_ONLY__){
+      var l=document.createElement('link');l.rel='stylesheet';l.href=base+'car.css?v='+ver;document.head.appendChild(l);
+    }
+    (function next(i){
+      if(i>=files.length){ // bootstrap 在 body 末尾语义: DOM 已解析后注入
+        var boot=function(){var s=document.createElement('script');s.src=base+'js/bcos-bootstrap.js?v='+ver;
+          s.onerror=function(){done(false);};document.body.appendChild(s);done(true);};
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+        return;}
+      var s=document.createElement('script');s.src=base+files[i]+'?v='+ver;
+      s.onload=function(){next(i+1);};s.onerror=function(){done(false);};
+      document.head.appendChild(s);
+    })(0);
+  }
+  function fallback(){ console.warn('[shell] beta 不可用, 回退同源冻结版'); loadSeq('./','frozen',function(){}); }
+  var ctl=('AbortController' in window)?new AbortController():null;
+  var timer=setTimeout(function(){if(ctl)ctl.abort();},2500);
+  fetch(BETA+'version.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined})
+    .then(function(r){if(!r.ok)throw 0;return r.json();})
+    .then(function(v){clearTimeout(timer);
+      try{localStorage.setItem('bcos.betaVer',v.version);}catch(e){}
+      loadSeq(BETA,encodeURIComponent(v.version),function(ok){if(!ok)fallback();});})
+    .catch(function(){clearTimeout(timer);fallback();});
+})();
+</script>
 </head>
-
-    
 <body class="theme-xpeng">
     <div id="car-root">
         <!-- Wallpaper Background Layer -->
@@ -650,6 +618,6 @@
             <span class="opt-hint">平铺</span>
         </div>
     </div>
-    <script src="./js/bcos-bootstrap.js"></script>
+    
 </body>
 </html>
