@@ -11,7 +11,7 @@
  * ========================================================================= */
 'use strict';
 
-const VER = 'v9.4.30.9756-shell19';
+const VER = 'v9.4.31.9757-shell20';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
@@ -133,12 +133,12 @@ self.addEventListener('fetch', event => {
       } catch (e) { /* 落到下方缓存逻辑 */ }
     }
 
-    /* 导航请求：network-first（1500ms 超时）+ 缓存兜底 */
+    /* 导航请求：network-first（4000ms 超时, 车机慢网防旧壳）+ 缓存兜底 */
     if (req.mode === 'navigate') {
       try {
         const net = await Promise.race([
           fetch(new Request(req.url, { cache: 'reload' })),
-          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))
+          new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 4000))
         ]);
         return net;
       } catch (e) {

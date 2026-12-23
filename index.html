@@ -56,7 +56,7 @@
   }
   function fallback(){ console.warn('[shell] beta 不可用, 回退同源冻结版'); loadSeq('./','frozen',function(){}); }
   var ctl=('AbortController' in window)?new AbortController():null;
-  var timer=setTimeout(function(){if(ctl)ctl.abort();},2500);
+  var timer=setTimeout(function(){if(ctl)ctl.abort();},6000); /* 车机慢网: beta版本探测放宽到6s, 防误回退旧JS */
   fetch(BETA+'version.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined})
     .then(function(r){if(!r.ok)throw 0;return r.json();})
     .then(function(v){clearTimeout(timer);
@@ -609,5 +609,56 @@
         </div>
     </div>
     
+
+<style id="bcos-autohide-inline-css">
+#car-root.car-bars-hidden .car-top-bar,#bcos-car-lockscreen.car-bars-hidden .car-top-bar{opacity:0!important;transform:translateY(-130%)!important;visibility:hidden!important;pointer-events:none!important}
+#car-root.car-bars-hidden .car-bottom-bar,#bcos-car-lockscreen.car-bars-hidden .car-bottom-bar{opacity:0!important;transform:translateY(110%)!important;visibility:hidden!important;pointer-events:none!important}
+#car-root.car-bars-hidden .car-clock-box,#bcos-car-lockscreen.car-bars-hidden .car-clock-box{opacity:.9!important;filter:none!important}
+body.car-bars-hidden #xmas-entry{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#bcos-diag{position:fixed;left:10px;bottom:10px;z-index:999999;background:rgba(0,0,0,.55);color:#9fe8a9;font:12px/1.5 monospace;padding:4px 10px;border-radius:8px;pointer-events:auto;cursor:pointer;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script>
+/* v9.4.31.9757 壳内联自动隐藏看门狗+诊断: 不依赖 beta JS 是否拉到/版本新旧,
+   车机网络慢走缓存壳/回退旧JS 时也能 5 秒隐藏状态栏、时钟微淡。ES5 兼容旧车机浏览器。 */
+(function(){
+  var VER='v9.4.31.9757', last=Date.now(), diagEl=null;
+  try{ if(localStorage.getItem('car_autohide_v9757')!=='1'){localStorage.setItem('car_autohide_v9757','1');localStorage.setItem('car_autohide_bars','true');} }catch(e){}
+  function enabled(){ try{return localStorage.getItem('car_autohide_bars')!=='false';}catch(e){return true;} }
+  function root(){ return document.getElementById('bcos-car-lockscreen')||document.getElementById('car-root'); }
+  function modal(){ return !!document.querySelector('.car-modal-overlay.active'); }
+  function wake(){ last=Date.now(); var r=root(); if(r){r.classList.remove('car-bars-hidden');r.classList.remove('car-idle-dimmed');} document.body.classList.remove('car-bars-hidden'); }
+  function hide(){ var r=root(); if(r){r.classList.add('car-bars-hidden');r.classList.add('car-idle-dimmed');} document.body.classList.add('car-bars-hidden'); }
+  ['touchstart','click','keydown'].forEach(function(t){ window.addEventListener(t,wake,true); });
+  function diagOn(){
+    try{
+      var q=new URLSearchParams(location.search).get('diag');
+      if(q==='1')return true; if(q==='0')return false;
+      return localStorage.getItem('car_diag')!=='0';
+    }catch(e){ return true; }
+  }
+  function ensureDiag(){
+    if(!diagOn()){ if(diagEl)diagEl.style.display='none'; return; }
+    if(!diagEl){
+      diagEl=document.createElement('div'); diagEl.id='bcos-diag'; diagEl.title='点击关闭诊断 (?diag=1 重开)';
+      diagEl.addEventListener('click',function(ev){ ev.stopPropagation(); try{localStorage.setItem('car_diag','0');}catch(e){} diagEl.style.display='none'; },true);
+      document.body.appendChild(diagEl);
+    }
+    diagEl.style.display='block';
+  }
+  function tick(){
+    var idle=Date.now()-last, r=root(), hidden=!!(r&&r.classList.contains('car-bars-hidden'));
+    if(enabled()&&!modal()&&idle>=5000&&!hidden)hide();
+    ensureDiag();
+    if(diagEl&&diagEl.style.display!=='none'){
+      var base=window.__BCOS_ASSET_BASE__||'?', bv='?';
+      try{bv=localStorage.getItem('bcos.betaVer')||'?';}catch(e){}
+      var state=!enabled()?'已关':(modal()?'弹窗中':(hidden?'已隐藏':'倒计时'+Math.max(0,(5000-idle)/1000).toFixed(1)+'s'));
+      diagEl.textContent=VER+' | 资产:'+(base.indexOf('beta')>=0?'beta':(base==='./'?'回退冻结版':base))+' betaVer:'+bv+' | 隐藏:'+state+' idle:'+(idle/1000).toFixed(1)+'s modal:'+(modal()?1:0)+' | '+window.innerWidth+'x'+window.innerHeight+' dpr'+(window.devicePixelRatio||1);
+    }
+  }
+  setInterval(tick,250); tick();
+  window.__BCOS_AUTOHIDE_DIAG__={ver:VER,wake:wake,hide:hide};
+})();
+</script>
 </body>
 </html>
