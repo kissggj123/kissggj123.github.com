@@ -11,7 +11,7 @@
  * ========================================================================= */
 'use strict';
 
-const VER = 'v9.4.29.9755-shell18';
+const VER = 'v9.4.30.9756-shell19';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
@@ -115,7 +115,7 @@ self.addEventListener('fetch', event => {
     const override = await caches.open(OVERRIDE_CACHE).then(c => c.match(req));
     if (override) return override;
 
-    /* 壁纸 manifest: 永远实时网络读取, 不走缓存 (2026-12-23) */
+    /* 壁纸 manifest: 永远实时网络读取, 不走缓存 (2026-12-24) */
     if (url.pathname.endsWith('/wallpaper/manifest.json')) {
       try { return await fetch(new Request(req.url, { cache: 'no-store' })); }
       catch (e) { return Response.error(); }

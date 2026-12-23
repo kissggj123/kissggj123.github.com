@@ -664,7 +664,7 @@
         }
 
         // --- 顶栏/底栏自动隐藏: 无操作5秒淡出, 触摸/点击/滑动唤回 (默认开, 设置可关) ---
-        function autoHideBarsEnabled() { return localStorage.getItem('car_autohide_bars') !== 'false'; }
+        function autoHideBarsEnabled() { if(localStorage.getItem('car_autohide_v9756')!=='1'){localStorage.setItem('car_autohide_v9756','1');localStorage.setItem('car_autohide_bars','true');} return localStorage.getItem('car_autohide_bars') !== 'false'; }
         function updateAutoHideButton() {
             const btn = document.getElementById('toggle-autohide-btn');
             if (btn) btn.textContent = autoHideBarsEnabled() ? '已开启 (5秒隐藏)' : '已关闭 (常显)';
@@ -695,13 +695,11 @@
             }, 5000);
         }
 
-        window.addEventListener('mousemove', resetAutoFade, { passive: true });
         window.addEventListener('touchstart', resetAutoFade, { passive: true });
-        window.addEventListener('touchmove', resetAutoFade, { passive: true });
         window.addEventListener('click', resetAutoFade, { passive: true });
         window.addEventListener('keydown', resetAutoFade, { passive: true });
-        window.addEventListener('wheel', resetAutoFade, { passive: true });
         updateAutoHideButton(); resetAutoFade();
+        setInterval(()=>{ if(!autoHideBarsEnabled())return; const r=document.getElementById('bcos-car-lockscreen')||document.getElementById('car-root'); if(!r)return; if(document.querySelector('.car-modal-overlay.active'))return; if(Date.now()-lastInteractionTime>=5000 && !r.classList.contains('car-bars-hidden')){ r.classList.add('car-bars-hidden'); document.body.classList.add('car-bars-hidden'); r.classList.add('car-idle-dimmed'); } },1000);
 
         // Double-click/tap background to toggle unlock or quick switch
         let lastTap = 0;
