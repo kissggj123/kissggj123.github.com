@@ -238,7 +238,7 @@ function draw2d(){ctx.setTransform(DPR,0,0,DPR,0,0);hit=[];resetLabels();
  const sb=Math.min(10*scale,W-48);ctx.fillStyle='rgba(20,26,40,.92)';ctx.beginPath();ctx.roundRect(W-16-sb,H-118,sb+8,24,6);ctx.fill();
  ctx.fillStyle='#fff';ctx.fillRect(W-12-sb,H-108,sb/2,4);ctx.font='11px sans-serif';
  ctx.fillText('0',W-12-sb,H-97);ctx.textAlign='right';ctx.fillText('1km',W-12,H-97);ctx.textAlign='left';}
-function proj(x,y,z){const cy=Math.cos(yaw),sy=Math.sin(yaw);let X2=x*cy-z*sy,Z=x*sy+z*cy;const cp=Math.cos(pitch),sp=Math.sin(pitch);let Y2=y*cp-Z*sp,ZZ=y*sp+Z*cp;return[W/2+ox+X2*scale,H*0.55+oy-Y2*scale,ZZ]}
+function proj(x,y,z){x-=58;z-=62;const cy=Math.cos(yaw),sy=Math.sin(yaw);let X2=x*cy-z*sy,Z=x*sy+z*cy;const cp=Math.cos(pitch),sp=Math.sin(pitch);let Y2=y*cp-Z*sp,ZZ=y*sp+Z*cp;return[W/2+ox+X2*scale,H*0.55+oy-Y2*scale,ZZ]}
 function groundPoly(pts,fill,h=0.02){poly(pts.map(p=>proj(p[0],h,p[1])),fill)}
 function segQuad(a,b,w,fill,h){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*w/2,ny=dx/L*w/2;
  groundPoly([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]],fill,h)}
@@ -258,7 +258,7 @@ function draw3d(){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#7fb3c8';ctx.
  items.forEach(({b})=>{const w=(b.s||1.5),x0=b.x-w/2,y0=b.y-w/2,h=b.h*.5,c=matchB(b)?(COLORS[b.type]||'#54628c'):'#9db4c0';
   const base=[[x0,0,y0],[x0+w,0,y0],[x0+w,0,y0+w],[x0,0,y0+w]];
   const t=base.map(p=>proj(p[0],h,p[2])),bt=base.map(p=>proj(p[0],0,p[2]));
-  poly([bt[1],bt[2],t[2],t[1]],shade(c,.5));poly([bt[2],bt[3],t[3],t[2]],shade(c,.72));
+  [[0,1,.62],[1,2,.5],[2,3,.72],[3,0,.82]].map(([i,j,f])=>({i,j,f,z:(bt[i][2]+bt[j][2])/2})).sort((a,b)=>a.z-b.z).forEach(({i,j,f})=>poly([bt[i],bt[j],t[j],t[i]],shade(c,f)));
   poly(t,sel===b?'#ffffff':shade(c,1.2));
   const xs=t.concat(bt).map(p=>p[0]),ys=t.concat(bt).map(p=>p[1]);
   hit.push({b,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)})});
@@ -295,7 +295,7 @@ function show(b){sel=b;selAct=null;document.getElementById('panel').style.displa
 document.getElementById('close').onclick=()=>{sel=null;selAct=null;document.getElementById('panel').style.display='none';draw()};
 function fit2d(){scale=Math.min((W-16)/120,(H-64)/124);ox=(W-116*scale)/2;oy=(H-124*scale)/2}
 function setMode(m){mode=m;document.getElementById('b2').className=m==='2d'?'on':'';document.getElementById('b3').className=m==='3d'?'on':'';
- if(m==='3d'){scale=7.4;ox=-370;oy=-150}else fit2d();draw()}
+ if(m==='3d'){scale=Math.min(W,H)/105;ox=0;oy=0}else fit2d();draw()}
 // sidebar: collapsed by default, tab click expands
 const sideEl=document.getElementById('side'),tabEl=document.getElementById('sidetab');
 function setSide(open){sideEl.classList.toggle('open',open);tabEl.setAttribute('aria-expanded',open);
@@ -305,11 +305,12 @@ document.getElementById('sideclose').onclick=()=>setSide(false);
 const collapseOnMobile=()=>{if(innerWidth<640)setSide(false)};
 document.getElementById('b2').onclick=()=>{setMode('2d');collapseOnMobile()};
 document.getElementById('b3').onclick=()=>{setMode('3d');collapseOnMobile()};
-let drag=null,moved=false;
-cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=false});
+let drag=null,moved=false,panDrag=false;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=false;panDrag=e.shiftKey||e.button===2||e.button===1;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
  if(Math.abs(dx)+Math.abs(dy)>4)moved=true;
- if(mode==='2d'){ox+=dx;oy+=dy}else{yaw+=dx*.008;pitch=Math.max(.35,Math.min(1.3,pitch+dy*.005))}
+ if(mode==='2d'||panDrag){ox+=dx;oy+=dy}else{yaw+=dx*.01;pitch=Math.max(.12,Math.min(1.45,pitch+dy*.006))}
  drag=[e.clientX,e.clientY];draw()});
 addEventListener('pointerup',e=>{if(drag&&!moved){const h=[...hit].reverse().find(h=>e.clientX>=h.x&&e.clientX<=h.x+h.w&&e.clientY>=h.y&&e.clientY<=h.y+h.h);if(h)h.a?showAct(h.a):show(h.b)}drag=null});
 addEventListener('wheel',e=>{zoomBy(e.deltaY<0?1.12:.89,e.clientX,e.clientY)},{passive:true});
