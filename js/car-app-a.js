@@ -1215,33 +1215,47 @@
         }
 
         // 壁纸源可配置: 本地(GitHub Pages)优先, raw 回退; beta 源确定后加到数组首位即可
-        window.WP_SOURCES = window.WP_SOURCES || ['https://beta.menglolita.com/car-wallpaper/v1/', '', 'https://raw.githubusercontent.com/kissggj123/kissggj123.github.com/master/'];
+        window.WP_SOURCES = window.WP_SOURCES || ['', 'https://raw.githubusercontent.com/kissggj123/kissggj123.github.com/master/'];
         let wpBase = '';
+        const WP_BETA_BASE = 'https://beta.menglolita.com/car-wallpaper/v1/';
+        function fetchJsonTimeout(url, ms) {
+            const ctrl = ('AbortController' in window) ? new AbortController() : null;
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+            return fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+                .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+                .finally(() => { if (timer) clearTimeout(timer); });
+        }
         function fetchWallpaperManifest(showNotice) {
-            // 实时读取 manifest 为唯一来源 (2026-12-23): 不再扫文件夹/合并旧清单,
-            // no-store + 时间戳绕 SW/HTTP 缓存; 弹窗打开时也会重新拉取。
-            fetch('wallpaper/manifest.json?v=' + (window.BCOS_VERSION || '') + '&t=' + Date.now(), { cache: 'no-store' })
-                .then(r => { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); })
-                .then(data => {
-                    if (data && Array.isArray(data.wallpapers) && data.wallpapers.length > 0) {
-                        allWallpapers = data.wallpapers.slice();
-                    } else {
-                        fallbackWallpapers();
-                    }
-                    applyDefaultWallpaperMigration();
-                    if (currentWallpaperIdx >= allWallpapers.length) currentWallpaperIdx = 0;
-                    renderWallpaperUI();
-                    applyCurrentWallpaper();
-                    if (showNotice) showToast(`✓ 已实时读取 ${allWallpapers.length} 张壁纸`);
-                })
-                .catch(err => {
+            // 双源 (2026-12-23): beta 主源 (二进制 JPG, 2.5s 超时) -> 同源 GitHub manifest -> 内置清单。
+            // 实时读取, no-store + 时间戳绕 SW/HTTP 缓存; 弹窗打开时也会重新拉取。
+            const apply = (data, srcLabel) => {
+                if (data && Array.isArray(data.wallpapers) && data.wallpapers.length > 0) {
+                    allWallpapers = data.wallpapers.slice();
+                } else {
                     fallbackWallpapers();
-                    applyDefaultWallpaperMigration();
-                    if (currentWallpaperIdx >= allWallpapers.length) currentWallpaperIdx = 0;
-                    renderWallpaperUI();
-                    applyCurrentWallpaper();
-                    if (showNotice) showToast(`已加载默认壁纸库 (${allWallpapers.length} 张)`);
-                });
+                }
+                applyDefaultWallpaperMigration();
+                if (currentWallpaperIdx >= allWallpapers.length) currentWallpaperIdx = 0;
+                renderWallpaperUI();
+                applyCurrentWallpaper();
+                if (showNotice) showToast(`✓ 已实时读取 ${allWallpapers.length} 张壁纸 (${srcLabel})`);
+            };
+            fetchJsonTimeout(WP_BETA_BASE + 'manifest.json?t=' + Date.now(), 2500)
+                .then(data => {
+                    if (!data || !Array.isArray(data.wallpapers) || data.wallpapers.length === 0 ||
+                        !data.wallpapers[0].sources) throw new Error('beta manifest invalid');
+                    apply(data, 'beta');
+                })
+                .catch(() => fetchJsonTimeout('wallpaper/manifest.json?v=' + (window.BCOS_VERSION || '') + '&t=' + Date.now(), 8000)
+                    .then(data => apply(data, 'GitHub'))
+                    .catch(() => {
+                        fallbackWallpapers();
+                        applyDefaultWallpaperMigration();
+                        if (currentWallpaperIdx >= allWallpapers.length) currentWallpaperIdx = 0;
+                        renderWallpaperUI();
+                        applyCurrentWallpaper();
+                        if (showNotice) showToast(`已加载默认壁纸库 (${allWallpapers.length} 张)`);
+                    }));
         }
 
         function fallbackWallpapers() {
@@ -1327,10 +1341,40 @@
             } catch(e) {}
 
             const fetchOpts = signal ? { signal } : {};
-            if (cur.sources && cur.sources[0] && /^https?:/.test(cur.sources[0])) {
-                try { const r = await fetch(cur.sources[0], fetchOpts); if (!r.ok) throw new Error('HTTP ' + r.status);
-                    const b = await r.blob(); storeWallpaperBlob(cur.file, b); return b;
-                } catch(e) { /* 回退 b64 分片 */ }
+            // beta 主源: 二进制 JPG 直下 (省 b64 膨胀与分片请求); 失败/校验不过回退 GitHub 分片。
+            const betaUrl = (cur.sources && cur.sources[0]) ||
+                (cur.b64 && cur.id ? WP_BETA_BASE + cur.id + '.jpg' : null);
+            if (betaUrl) {
+                try {
+                    const bCtrl = ('AbortController' in window) ? new AbortController() : null;
+                    const bTimer = bCtrl ? setTimeout(() => bCtrl.abort(), 8000) : null;
+                    if (signal && bCtrl) signal.addEventListener('abort', () => bCtrl.abort(), { once: true });
+                    const resp = await fetch(betaUrl, bCtrl ? { signal: bCtrl.signal } : fetchOpts);
+                    if (bTimer) clearTimeout(bTimer);
+                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                    const total = cur.bytes || cur.size || parseInt(resp.headers.get('Content-Length') || '0', 10);
+                    let blob;
+                    if (resp.body && total) {
+                        const reader = resp.body.getReader(); const chunks = []; let loaded = 0;
+                        while (true) {
+                            const { done, value } = await reader.read();
+                            if (done) break;
+                            chunks.push(value); loaded += value.length;
+                            if (onProgress) onProgress(loaded, total);
+                        }
+                        blob = new Blob(chunks, { type: 'image/jpeg' });
+                    } else {
+                        blob = await resp.blob();
+                        if (onProgress) onProgress(blob.size, blob.size);
+                    }
+                    const expect = cur.bytes || cur.size;
+                    if (expect && blob.size !== expect) throw new Error('size mismatch ' + blob.size + '/' + expect);
+                    storeWallpaperBlob(cur.file, blob);
+                    return blob;
+                } catch (e) {
+                    if (signal && signal.aborted) throw e;
+                    // 回退同源分片链路
+                }
             }
             if (cur.b64 && cur.parts) {
                 const total = cur.size || 0;
