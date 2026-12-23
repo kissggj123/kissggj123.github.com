@@ -1,2 +1,2 @@
 // bcos 全局版本号 —— 跨页面唯一源 (index.html / car.html 共用)
-window.BCOS_VERSION = 'v9.4.17.9743';
+window.BCOS_VERSION = 'v9.4.18.9744';
