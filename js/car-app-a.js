@@ -1524,7 +1524,7 @@
             const t = WP_THEMES[(cur && cur.theme) || 'snow'] || WP_THEMES.snow;
             const root = document.getElementById('car-root') || document.getElementById('bcos-car-lockscreen') || document.body;
             if (!root) return;
-            root.dataset.wpTheme = (cur && cur.theme) || 'snow';
+            root.dataset.wpTheme = (cur && cur.id) || (cur && cur.theme) || 'snow'; document.documentElement.dataset.wpTheme = root.dataset.wpTheme;
             const s = root.style;
             s.setProperty('--wp-glass-rgb', t.glass);
             s.setProperty('--wp-glass-alpha', t.glassA);
