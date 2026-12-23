@@ -11,7 +11,7 @@
  * ========================================================================= */
 'use strict';
 
-const VER = 'v9.4.2.9728';
+const VER = 'v9.4.4.9730';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
@@ -37,7 +37,6 @@ const CAR_CORE_ASSETS = [
   './css/christmas.css',
   './icon/192.png',
   './icon/512.png',
-  './wallpaper/manifest.json'
 ];
 
 /* car 运行时允许缓存的路径前缀（stale-while-revalidate） */
@@ -103,6 +102,12 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const override = await caches.open(OVERRIDE_CACHE).then(c => c.match(req));
     if (override) return override;
+
+    /* 壁纸 manifest: 永远实时网络读取, 不走缓存 (2026-12-23) */
+    if (url.pathname.endsWith('/wallpaper/manifest.json')) {
+      try { return await fetch(new Request(req.url, { cache: 'no-store' })); }
+      catch (e) { return Response.error(); }
+    }
 
     /* 注册表：network-first 绕 HTTP 缓存, 保证拿到最新模块版本 */
     if (url.pathname.endsWith('/modules.json')) {

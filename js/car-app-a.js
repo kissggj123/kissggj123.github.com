@@ -85,7 +85,7 @@
             THEMES.forEach(theme => document.body.classList.remove(theme.id));
             document.body.classList.add(THEMES[currentThemeIdx].id);
             const badge = document.getElementById('car-theme-name');
-            if (badge) badge.textContent = THEMES[currentThemeIdx].name;
+            /* 主题名由壁纸 themeName 驱动 */
             localStorage.setItem('bcos_car_theme', THEMES[currentThemeIdx].id);
         }
         function cycleTheme() {
@@ -394,7 +394,8 @@
                         "right": "rgb(158,135,138)",
                         "rightRgb": "158,135,138"
                 },
-                "theme": "snow"
+                "theme": "snow",
+                "themeName": "雪山日出 · 暖金"
         },
         {
                 "id": "et5t_coast_sunset",
@@ -420,7 +421,8 @@
                         "leftRgb": "108,113,145",
                         "right": "rgb(191,137,92)",
                         "rightRgb": "191,137,92"
-                }
+                },
+                "themeName": "海岸黄昏 · 暮橙"
         },
         {
                 "id": "et5t_city_neon",
@@ -446,7 +448,8 @@
                         "leftRgb": "0,18,45",
                         "right": "rgb(121,89,122)",
                         "rightRgb": "121,89,122"
-                }
+                },
+                "themeName": "城市霓虹 · 夜紫"
         },
         {
                 "id": "et5t_sakura",
@@ -472,7 +475,8 @@
                         "leftRgb": "218,203,207",
                         "right": "rgb(159,122,108)",
                         "rightRgb": "159,122,108"
-                }
+                },
+                "themeName": "樱花公路 · 樱粉"
         },
         {
                 "id": "et5t_star_camp",
@@ -498,7 +502,8 @@
                         "leftRgb": "11,30,72",
                         "right": "rgb(40,39,54)",
                         "rightRgb": "40,39,54"
-                }
+                },
+                "themeName": "星空露营 · 深蓝"
         },
         {
                 "id": "et5t_sand_drift",
@@ -524,7 +529,8 @@
                         "leftRgb": "136,110,123",
                         "right": "rgb(208,137,85)",
                         "rightRgb": "208,137,85"
-                }
+                },
+                "themeName": "沙地漂移 · 沙金"
         },
         {
                 "id": "et5t_dune_rally",
@@ -550,7 +556,8 @@
                         "leftRgb": "162,148,150",
                         "right": "rgb(213,168,130)",
                         "rightRgb": "213,168,130"
-                }
+                },
+                "themeName": "沙丘拉力 · 金沙"
         },
         {
                 "id": "et5t_rally_track",
@@ -576,7 +583,8 @@
                         "leftRgb": "142,145,159",
                         "right": "rgb(122,92,72)",
                         "rightRgb": "122,92,72"
-                }
+                },
+                "themeName": "拉力赛道 · 赛道红"
         },
         {
                 "id": "et5t_rally_paddock",
@@ -602,7 +610,575 @@
                         "leftRgb": "93,85,124",
                         "right": "rgb(142,102,86)",
                         "rightRgb": "142,102,86"
-                }
+                },
+                "themeName": "拉力维修区 · 暮紫"
+        },
+        {
+                "id": "et5t_snow_plain",
+                "name": "紫兔子 × Muse · 雪原",
+                "file": "wallpaper/et5t_snow_plain.min.b64",
+                "b64": true,
+                "parts": 6,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 401872,
+                "theme": "ice",
+                "angle": "前45°",
+                "edgeColors": {
+                        "dominant": "rgb(184,174,190)",
+                        "dominantRgb": "184,174,190",
+                        "top": "rgb(183,179,207)",
+                        "topRgb": "183,179,207",
+                        "bottom": "rgb(171,177,211)",
+                        "bottomRgb": "171,177,211",
+                        "left": "rgb(165,174,210)",
+                        "leftRgb": "165,174,210",
+                        "right": "rgb(202,183,190)",
+                        "rightRgb": "202,183,190"
+                },
+                "themeName": "雪原 · 冰蓝"
+        },
+        {
+                "id": "et5t_ice_lake",
+                "name": "紫兔子 × Muse · 冰湖极光",
+                "file": "wallpaper/et5t_ice_lake.min.b64",
+                "b64": true,
+                "parts": 6,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 384754,
+                "theme": "ice",
+                "angle": "正侧面",
+                "edgeColors": {
+                        "dominant": "rgb(93,106,150)",
+                        "dominantRgb": "93,106,150",
+                        "top": "rgb(55,83,130)",
+                        "topRgb": "55,83,130",
+                        "bottom": "rgb(58,86,138)",
+                        "bottomRgb": "58,86,138",
+                        "left": "rgb(59,91,150)",
+                        "leftRgb": "59,91,150",
+                        "right": "rgb(117,118,159)",
+                        "rightRgb": "117,118,159"
+                },
+                "themeName": "冰湖极光 · 极光青"
+        },
+        {
+                "id": "et5t_rainforest",
+                "name": "紫兔子 × Muse · 雨林公路",
+                "file": "wallpaper/et5t_rainforest.min.b64",
+                "b64": true,
+                "parts": 16,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 1019610,
+                "theme": "forest",
+                "angle": "后45°",
+                "edgeColors": {
+                        "dominant": "rgb(99,101,74)",
+                        "dominantRgb": "99,101,74",
+                        "top": "rgb(132,136,97)",
+                        "topRgb": "132,136,97",
+                        "bottom": "rgb(84,80,52)",
+                        "bottomRgb": "84,80,52",
+                        "left": "rgb(52,65,29)",
+                        "leftRgb": "52,65,29",
+                        "right": "rgb(54,62,25)",
+                        "rightRgb": "54,62,25"
+                },
+                "themeName": "雨林公路 · 森绿"
+        },
+        {
+                "id": "et5t_canyon",
+                "name": "紫兔子 × Muse · 红岩峡谷",
+                "file": "wallpaper/et5t_canyon.min.b64",
+                "b64": true,
+                "parts": 10,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 625549,
+                "theme": "sand",
+                "angle": "低仰角",
+                "edgeColors": {
+                        "dominant": "rgb(156,124,121)",
+                        "dominantRgb": "156,124,121",
+                        "top": "rgb(148,147,179)",
+                        "topRgb": "148,147,179",
+                        "bottom": "rgb(108,60,44)",
+                        "bottomRgb": "108,60,44",
+                        "left": "rgb(129,115,133)",
+                        "leftRgb": "129,115,133",
+                        "right": "rgb(152,104,82)",
+                        "rightRgb": "152,104,82"
+                },
+                "themeName": "红岩峡谷 · 岩橙"
+        },
+        {
+                "id": "et5t_volcano",
+                "name": "紫兔子 × Muse · 火山公路",
+                "file": "wallpaper/et5t_volcano.min.b64",
+                "b64": true,
+                "parts": 9,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 540429,
+                "theme": "rally",
+                "angle": "后45°",
+                "edgeColors": {
+                        "dominant": "rgb(107,74,66)",
+                        "dominantRgb": "107,74,66",
+                        "top": "rgb(85,75,88)",
+                        "topRgb": "85,75,88",
+                        "bottom": "rgb(53,34,29)",
+                        "bottomRgb": "53,34,29",
+                        "left": "rgb(59,61,77)",
+                        "leftRgb": "59,61,77",
+                        "right": "rgb(111,63,41)",
+                        "rightRgb": "111,63,41"
+                },
+                "themeName": "火山公路 · 熔岩红"
+        },
+        {
+                "id": "et5t_aurora",
+                "name": "紫兔子 × Muse · 极光雪地",
+                "file": "wallpaper/et5t_aurora.min.b64",
+                "b64": true,
+                "parts": 10,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 651102,
+                "theme": "star",
+                "angle": "前45°",
+                "edgeColors": {
+                        "dominant": "rgb(61,84,105)",
+                        "dominantRgb": "61,84,105",
+                        "top": "rgb(8,30,62)",
+                        "topRgb": "8,30,62",
+                        "bottom": "rgb(140,135,152)",
+                        "bottomRgb": "140,135,152",
+                        "left": "rgb(34,62,87)",
+                        "leftRgb": "34,62,87",
+                        "right": "rgb(55,64,86)",
+                        "rightRgb": "55,64,86"
+                },
+                "themeName": "极光雪地 · 极光紫"
+        },
+        {
+                "id": "et5t_galaxy_peak",
+                "name": "紫兔子 × Muse · 银河山顶",
+                "file": "wallpaper/et5t_galaxy_peak.min.b64",
+                "b64": true,
+                "parts": 12,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 781333,
+                "theme": "star",
+                "angle": "正侧面",
+                "edgeColors": {
+                        "dominant": "rgb(55,56,72)",
+                        "dominantRgb": "55,56,72",
+                        "top": "rgb(20,33,52)",
+                        "topRgb": "20,33,52",
+                        "bottom": "rgb(47,39,36)",
+                        "bottomRgb": "47,39,36",
+                        "left": "rgb(21,34,55)",
+                        "leftRgb": "21,34,55",
+                        "right": "rgb(42,40,49)",
+                        "rightRgb": "42,40,49"
+                },
+                "themeName": "银河山顶 · 星河蓝"
+        },
+        {
+                "id": "et5t_lake_mist",
+                "name": "紫兔子 × Muse · 湖畔晨雾",
+                "file": "wallpaper/et5t_lake_mist.min.b64",
+                "b64": true,
+                "parts": 10,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 656486,
+                "theme": "ice",
+                "angle": "俯瞰",
+                "edgeColors": {
+                        "dominant": "rgb(168,134,129)",
+                        "dominantRgb": "168,134,129",
+                        "top": "rgb(211,178,173)",
+                        "topRgb": "211,178,173",
+                        "bottom": "rgb(87,67,65)",
+                        "bottomRgb": "87,67,65",
+                        "left": "rgb(156,141,163)",
+                        "leftRgb": "156,141,163",
+                        "right": "rgb(116,76,54)",
+                        "rightRgb": "116,76,54"
+                },
+                "themeName": "湖畔晨雾 · 雾青"
+        },
+        {
+                "id": "et5t_bamboo",
+                "name": "紫兔子 × Muse · 竹林公路",
+                "file": "wallpaper/et5t_bamboo.min.b64",
+                "b64": true,
+                "parts": 14,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 905334,
+                "theme": "forest",
+                "angle": "低仰角",
+                "edgeColors": {
+                        "dominant": "rgb(121,129,88)",
+                        "dominantRgb": "121,129,88",
+                        "top": "rgb(125,143,73)",
+                        "topRgb": "125,143,73",
+                        "bottom": "rgb(98,92,50)",
+                        "bottomRgb": "98,92,50",
+                        "left": "rgb(74,93,48)",
+                        "leftRgb": "74,93,48",
+                        "right": "rgb(78,92,47)",
+                        "rightRgb": "78,92,47"
+                },
+                "themeName": "竹林公路 · 竹青"
+        },
+        {
+                "id": "et5t_maple",
+                "name": "紫兔子 × Muse · 枫叶山道",
+                "file": "wallpaper/et5t_maple.min.b64",
+                "b64": true,
+                "parts": 13,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 855458,
+                "theme": "coast",
+                "angle": "后45°",
+                "edgeColors": {
+                        "dominant": "rgb(168,105,77)",
+                        "dominantRgb": "168,105,77",
+                        "top": "rgb(196,127,106)",
+                        "topRgb": "196,127,106",
+                        "bottom": "rgb(148,92,68)",
+                        "bottomRgb": "148,92,68",
+                        "left": "rgb(185,152,133)",
+                        "leftRgb": "185,152,133",
+                        "right": "rgb(149,65,25)",
+                        "rightRgb": "149,65,25"
+                },
+                "themeName": "枫叶山道 · 枫红"
+        },
+        {
+                "id": "et5t_lavender",
+                "name": "紫兔子 × Muse · 薰衣草田",
+                "file": "wallpaper/et5t_lavender.min.b64",
+                "b64": true,
+                "parts": 9,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 561197,
+                "theme": "sakura",
+                "angle": "正侧面",
+                "edgeColors": {
+                        "dominant": "rgb(166,135,145)",
+                        "dominantRgb": "166,135,145",
+                        "top": "rgb(162,158,206)",
+                        "topRgb": "162,158,206",
+                        "bottom": "rgb(96,68,66)",
+                        "bottomRgb": "96,68,66",
+                        "left": "rgb(129,114,150)",
+                        "leftRgb": "129,114,150",
+                        "right": "rgb(193,151,138)",
+                        "rightRgb": "193,151,138"
+                },
+                "themeName": "薰衣草田 · 薰衣紫"
+        },
+        {
+                "id": "et5t_sunflower",
+                "name": "紫兔子 × Muse · 向日葵田",
+                "file": "wallpaper/et5t_sunflower.min.b64",
+                "b64": true,
+                "parts": 10,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 658818,
+                "theme": "field",
+                "angle": "前45°",
+                "edgeColors": {
+                        "dominant": "rgb(154,154,143)",
+                        "dominantRgb": "154,154,143",
+                        "top": "rgb(133,173,224)",
+                        "topRgb": "133,173,224",
+                        "bottom": "rgb(134,107,67)",
+                        "bottomRgb": "134,107,67",
+                        "left": "rgb(127,149,153)",
+                        "leftRgb": "127,149,153",
+                        "right": "rgb(160,145,93)",
+                        "rightRgb": "160,145,93"
+                },
+                "themeName": "向日葵田 · 葵金"
+        },
+        {
+                "id": "et5t_port",
+                "name": "紫兔子 × Muse · 港口码头",
+                "file": "wallpaper/et5t_port.min.b64",
+                "b64": true,
+                "parts": 10,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 646938,
+                "theme": "dusk",
+                "angle": "俯瞰",
+                "edgeColors": {
+                        "dominant": "rgb(152,114,108)",
+                        "dominantRgb": "152,114,108",
+                        "top": "rgb(146,138,173)",
+                        "topRgb": "146,138,173",
+                        "bottom": "rgb(89,62,56)",
+                        "bottomRgb": "89,62,56",
+                        "left": "rgb(99,103,142)",
+                        "leftRgb": "99,103,142",
+                        "right": "rgb(180,107,67)",
+                        "rightRgb": "180,107,67"
+                },
+                "themeName": "港口码头 · 港湾暮"
+        },
+        {
+                "id": "et5t_airport",
+                "name": "紫兔子 × Muse · 机场跑道",
+                "file": "wallpaper/et5t_airport.min.b64",
+                "b64": true,
+                "parts": 7,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 426231,
+                "theme": "city",
+                "angle": "前45°",
+                "edgeColors": {
+                        "dominant": "rgb(170,137,128)",
+                        "dominantRgb": "170,137,128",
+                        "top": "rgb(177,163,182)",
+                        "topRgb": "177,163,182",
+                        "bottom": "rgb(87,66,63)",
+                        "bottomRgb": "87,66,63",
+                        "left": "rgb(144,129,141)",
+                        "leftRgb": "144,129,141",
+                        "right": "rgb(210,148,116)",
+                        "rightRgb": "210,148,116"
+                },
+                "themeName": "机场跑道 · 天际蓝"
+        },
+        {
+                "id": "et5t_oldtown",
+                "name": "紫兔子 × Muse · 老城石板路",
+                "file": "wallpaper/et5t_oldtown.min.b64",
+                "b64": true,
+                "parts": 8,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 523864,
+                "theme": "dusk",
+                "angle": "低仰角",
+                "edgeColors": {
+                        "dominant": "rgb(150,113,103)",
+                        "dominantRgb": "150,113,103",
+                        "top": "rgb(132,116,130)",
+                        "topRgb": "132,116,130",
+                        "bottom": "rgb(119,79,64)",
+                        "bottomRgb": "119,79,64",
+                        "left": "rgb(141,135,155)",
+                        "leftRgb": "141,135,155",
+                        "right": "rgb(106,59,38)",
+                        "rightRgb": "106,59,38"
+                },
+                "themeName": "老城石板路 · 暖石"
+        },
+        {
+                "id": "et5t_future_city",
+                "name": "紫兔子 × Muse · 未来都市",
+                "file": "wallpaper/et5t_future_city.min.b64",
+                "b64": true,
+                "parts": 10,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 620219,
+                "theme": "city",
+                "angle": "后45°",
+                "edgeColors": {
+                        "dominant": "rgb(51,62,120)",
+                        "dominantRgb": "51,62,120",
+                        "top": "rgb(2,24,79)",
+                        "topRgb": "2,24,79",
+                        "bottom": "rgb(41,37,66)",
+                        "bottomRgb": "41,37,66",
+                        "left": "rgb(25,40,100)",
+                        "leftRgb": "25,40,100",
+                        "right": "rgb(57,87,133)",
+                        "rightRgb": "57,87,133"
+                },
+                "themeName": "未来都市 · 霓虹紫"
+        },
+        {
+                "id": "et5t_sea_bridge",
+                "name": "紫兔子 × Muse · 跨海大桥",
+                "file": "wallpaper/et5t_sea_bridge.min.b64",
+                "b64": true,
+                "parts": 7,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 413666,
+                "theme": "ice",
+                "angle": "正侧面",
+                "edgeColors": {
+                        "dominant": "rgb(174,148,143)",
+                        "dominantRgb": "174,148,143",
+                        "top": "rgb(135,141,178)",
+                        "topRgb": "135,141,178",
+                        "bottom": "rgb(109,82,75)",
+                        "bottomRgb": "109,82,75",
+                        "left": "rgb(131,126,150)",
+                        "leftRgb": "131,126,150",
+                        "right": "rgb(227,176,132)",
+                        "rightRgb": "227,176,132"
+                },
+                "themeName": "跨海大桥 · 海蓝"
+        },
+        {
+                "id": "et5t_island_palm",
+                "name": "紫兔子 × Muse · 海岛椰林",
+                "file": "wallpaper/et5t_island_palm.min.b64",
+                "b64": true,
+                "parts": 12,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 804038,
+                "theme": "coast",
+                "angle": "前45°",
+                "edgeColors": {
+                        "dominant": "rgb(120,135,140)",
+                        "dominantRgb": "120,135,140",
+                        "top": "rgb(95,125,152)",
+                        "topRgb": "95,125,152",
+                        "bottom": "rgb(135,115,96)",
+                        "bottomRgb": "135,115,96",
+                        "left": "rgb(122,173,218)",
+                        "leftRgb": "122,173,218",
+                        "right": "rgb(78,71,36)",
+                        "rightRgb": "78,71,36"
+                },
+                "themeName": "海岛椰林 · 海岛青"
+        },
+        {
+                "id": "et5t_desert_highway",
+                "name": "紫兔子 × Muse · 沙漠公路",
+                "file": "wallpaper/et5t_desert_highway.min.b64",
+                "b64": true,
+                "parts": 8,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 508961,
+                "theme": "sand",
+                "angle": "正侧面",
+                "edgeColors": {
+                        "dominant": "rgb(165,137,135)",
+                        "dominantRgb": "165,137,135",
+                        "top": "rgb(141,149,186)",
+                        "topRgb": "141,149,186",
+                        "bottom": "rgb(122,78,58)",
+                        "bottomRgb": "122,78,58",
+                        "left": "rgb(137,126,144)",
+                        "leftRgb": "137,126,144",
+                        "right": "rgb(191,146,120)",
+                        "rightRgb": "191,146,120"
+                },
+                "themeName": "沙漠公路 · 沙金"
+        },
+        {
+                "id": "et5t_snow_rally",
+                "name": "紫兔子 × Muse · 雪地拉力",
+                "file": "wallpaper/et5t_snow_rally.min.b64",
+                "b64": true,
+                "parts": 9,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 591227,
+                "theme": "rally",
+                "angle": "低仰角",
+                "edgeColors": {
+                        "dominant": "rgb(136,149,175)",
+                        "dominantRgb": "136,149,175",
+                        "top": "rgb(128,160,208)",
+                        "topRgb": "128,160,208",
+                        "bottom": "rgb(159,165,186)",
+                        "bottomRgb": "159,165,186",
+                        "left": "rgb(126,154,193)",
+                        "leftRgb": "126,154,193",
+                        "right": "rgb(156,162,179)",
+                        "rightRgb": "156,162,179"
+                },
+                "themeName": "雪地拉力 · 雪红"
+        },
+        {
+                "id": "et5t_sunset_bridge",
+                "name": "紫兔子 × Muse · 日落大桥",
+                "file": "wallpaper/et5t_sunset_bridge.min.b64",
+                "b64": true,
+                "parts": 10,
+                "width": 2560,
+                "height": 1600,
+                "aspectRatio": 1.6,
+                "orientation": "landscape",
+                "size": 609235,
+                "theme": "dusk",
+                "angle": "俯瞰",
+                "edgeColors": {
+                        "dominant": "rgb(157,122,112)",
+                        "dominantRgb": "157,122,112",
+                        "top": "rgb(142,140,172)",
+                        "topRgb": "142,140,172",
+                        "bottom": "rgb(71,61,66)",
+                        "bottomRgb": "71,61,66",
+                        "left": "rgb(150,132,139)",
+                        "leftRgb": "150,132,139",
+                        "right": "rgb(102,81,81)",
+                        "rightRgb": "102,81,81"
+                },
+                "themeName": "日落大桥 · 落日橙"
         }
 ];
 
@@ -639,18 +1215,13 @@
         }
 
         function fetchWallpaperManifest(showNotice) {
-            fetch('wallpaper/manifest.json?t=' + Date.now())
-                .then(r => r.json())
+            // 实时读取 manifest 为唯一来源 (2026-12-23): 不再扫文件夹/合并旧清单,
+            // no-store + 时间戳绕 SW/HTTP 缓存; 弹窗打开时也会重新拉取。
+            fetch('wallpaper/manifest.json?v=' + (window.BCOS_VERSION || '') + '&t=' + Date.now(), { cache: 'no-store' })
+                .then(r => { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); })
                 .then(data => {
                     if (data && Array.isArray(data.wallpapers) && data.wallpapers.length > 0) {
-                        const map = new Map();
-                        // Put scanned manifest wallpapers first
-                        data.wallpapers.forEach(w => map.set(w.file, w));
-                        // Merge builtin fallbacks
-                        BUILTIN_WALLPAPERS.forEach(w => { if (!map.has(w.file)) map.set(w.file, w); });
-                        // Merge user custom
-                        getCustomWallpapers().forEach(w => map.set(w.file, w));
-                        allWallpapers = Array.from(map.values());
+                        allWallpapers = data.wallpapers.slice();
                     } else {
                         fallbackWallpapers();
                     }
@@ -658,7 +1229,7 @@
                     if (currentWallpaperIdx >= allWallpapers.length) currentWallpaperIdx = 0;
                     renderWallpaperUI();
                     applyCurrentWallpaper();
-                    if (showNotice) showToast(`✓ 已检测到 ${allWallpapers.length} 张壁纸`);
+                    if (showNotice) showToast(`✓ 已实时读取 ${allWallpapers.length} 张壁纸`);
                 })
                 .catch(err => {
                     fallbackWallpapers();
@@ -673,11 +1244,10 @@
         function fallbackWallpapers() {
             const map = new Map();
             BUILTIN_WALLPAPERS.forEach(w => map.set(w.file, w));
-            getCustomWallpapers().forEach(w => map.set(w.file, w));
             allWallpapers = Array.from(map.values());
         }
         // 模糊占位图 (blur-up): 弱网下先显示低清模糊图, 避免黑屏
-        const WP_PLACEHOLDER = {"wallpaper/purple-rabbit-et5t.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDLSDParEdtntVuK3z2rQgtM44rtckjBRbKENmW7VoQWA6EVp21kMDjFQ3d+lm/lOnkP5gUPMuVZe5GD/PFc0qrk7ROmFK2rGLpJYbsYApBpwDcJn8K2zd2MURLTIx27gAetc/qHifygRbwKMevJrBTnLY1cYrctQWSqPmx+PFWVks4DhpAT6LzXI/2rK0gjbMhP944pwmlmfYz7Rg/KgwPz703Fv4mJNL4Ub+qeJbezs5PsqBpsYTdyM++K4ImZLWa6klVlUlio4Oc9s5zWjeRARmGUlpH5yp2gf1NZcOl72KSXMrDOCueDWkIODvEl1O5snUrWeySZCRtwrHJwfoKm0kxXS3D3kPlIGAQLkBxjuDUNnpcNmwaFEYom75+ePSraymRNgVGOeAwIA/Wocdb3LUm1qf/2Q==", "wallpaper/et5t_coast_sunset.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBtva57Vq2un7iMjiqcerWES5CyN/wHFTDxNCkTSLEoAHHzck+lXVry+yi6dGPVmxBbwEtCGUsvVRyRVgWSBC4UKF6lua4VNav2votQklt4mlUxlc4JGemOc1eTxIGaSHaZCVJLeYFQc9zXBVc+jOyCicxDM7sE4A9QKfMNkbHrnjmiiumTblqcsUlEiis4c5bc+AcbmJpJnLAxnAQdgMUUVE9yo7H/2Q==", "wallpaper/et5t_city_neon.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDzoDmpoo97hR3piD5vWtTTVhUNLKPkQgH3zXWrLcws3oT2WjvI/wAy528lT3GKuvoyzx4Py7ctuxkAY5/HIp9xeW0b2+8gQy8hUJyuPerDXS3VwLS0LfMCd/mH8v1zTqVopWijajRS1kcVGxDcVesh5lvco3TYDRRWfQzW5oXtjbxaLZ3aKfNkdlYk54GMVYsJniNqy43bScn8aKKhbo6aW/8AXc//2Q==", "wallpaper/et5t_sakura.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDs5IA3aoBCy8VcN5bt0f8ASqd9qVvb27yFgu1c8kCm6llZlqnd3RHKqqAOpFZlzhmYncAo6rVP+171pTJJJbeWVyFXk/WqVxqTz3HkqkiggEOBlTmsXf4joTsrGhY3E10ZhI5AQkALxn8etKsgu7WaOeONk37SCvUUUVnJiiRiK3hhPlWsKY9F6/X1pLhVj05p41VWZyp2gAYx7UUUN6GjP//Z", "wallpaper/et5t_star_camp.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDhrUDPKg5GOavjTVMRkVWZAOT6VXhFsp5mGa0Le8htwVWXfuH3R0P516KSsc61djNlsypzjANV3gPYVrWztJIFnVEDg7SPmA96SWAxCVbvzDtHDRjCg9vrWM61OKNlRkYURy2KlY4U4+lFFYybEhYpHjyEYjI696kkuJWjALkgDgGiis5Fpn//2Q==", "wallpaper/et5t_sand_drift.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCO3td3atW107cRleKqw6naIPljkYj2xU02tqsR3Zh2jdheS3t+NRWxrekUdNPCW1kzais0CbCOKlFkgQuFVQvdua41fEuoJCs0rxKjkjZ/Ef19KnTU3uZHg+0yqChcuTlCPTPY1xVHVtdnTCMXojNWQogKhfxFULlmu5WeV2BPHynGKKKqG4qmxPbWkSr0Zto43HNOkwF8gKqx4zgDGaKKUnqOK90//9k=", "wallpaper/et5t_dune_rally.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC5Ba+1aEFnntSx3NhGcNOtXBf2scDyrkqik5IwD7ZNKpi49DSGGl1HwWikcYI6cVcitlBHy8+9efJqupiR57KWUvIWdYlXagJ55zWla6xrSqz3Lr8y8LkZB/KuepU8zeNPsZct3KXH3QR0IFTSu7RLJJIznPRjkUUVgkkkbN3bFSaVUkKyMMdhTnMjlczS/MP71FFDQ0f/2Q==", "wallpaper/et5t_rally_track.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDctLJ1wGAwfQ9K04bdYkLOxCDnc2OlYUHiRZjstLJmkIzknI/SqurDVbyCSe6cJbxDIjTjOa0qVkKFNvYvat4st4Iyump58uBtcjgfhXEX9/dapcMZ5XkzycDPTmrKSpAsIM4ZnXBjEYZR7mr1vPMJ0YQRx24JLK6DJ44x3Fc0p32N1SXUW2naGzLRKqE8/KMCoZJp7lvIkuJfLPJAPX60UVlE1ew5IIbVcwxqDnqeTUM0j7c7jnZu/XFFFDA//9k=", "wallpaper/et5t_rally_paddock.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwChb2ue1a1rpu8jK8Vmw6tZwKSySkj/AGcVZXxQzQsbS2UFR3OfpW9bFWXuo0p0V1Z0EOmxqu1sY/WnPHY26F3miTHTLAn8hXHtq17cmF7u4jQz5TGPTPYex61UluokuhAxlmBY+YN+Ao7/AHe9cUpTb1Z1KyWxTnY20qQR42kBssAT09acLqXyJUz8rDkUUUQ+Ey+0UYIFchpGdyvTLHinyTO2VzgY7d6KKuZnHY//2Q=="};
+        const WP_PLACEHOLDER = {"wallpaper/purple-rabbit-et5t.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAeADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDLSDParEdtntVuK3z2rQgtM44rtckjBRbKENmW7VoQWA6EVp21kMDjFQ3d+lm/lOnkP5gUPMuVZe5GD/PFc0qrk7ROmFK2rGLpJYbsYApBpwDcJn8K2zd2MURLTIx27gAetc/qHifygRbwKMevJrBTnLY1cYrctQWSqPmx+PFWVks4DhpAT6LzXI/2rK0gjbMhP944pwmlmfYz7Rg/KgwPz703Fv4mJNL4Ub+qeJbezs5PsqBpsYTdyM++K4ImZLWa6klVlUlio4Oc9s5zWjeRARmGUlpH5yp2gf1NZcOl72KSXMrDOCueDWkIODvEl1O5snUrWeySZCRtwrHJwfoKm0kxXS3D3kPlIGAQLkBxjuDUNnpcNmwaFEYom75+ePSraymRNgVGOeAwIA/Wocdb3LUm1qf/2Q==", "wallpaper/et5t_coast_sunset.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBtva57Vq2un7iMjiqcerWES5CyN/wHFTDxNCkTSLEoAHHzck+lXVry+yi6dGPVmxBbwEtCGUsvVRyRVgWSBC4UKF6lua4VNav2votQklt4mlUxlc4JGemOc1eTxIGaSHaZCVJLeYFQc9zXBVc+jOyCicxDM7sE4A9QKfMNkbHrnjmiiumTblqcsUlEiis4c5bc+AcbmJpJnLAxnAQdgMUUVE9yo7H/2Q==", "wallpaper/et5t_city_neon.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDzoDmpoo97hR3piD5vWtTTVhUNLKPkQgH3zXWrLcws3oT2WjvI/wAy528lT3GKuvoyzx4Py7ctuxkAY5/HIp9xeW0b2+8gQy8hUJyuPerDXS3VwLS0LfMCd/mH8v1zTqVopWijajRS1kcVGxDcVesh5lvco3TYDRRWfQzW5oXtjbxaLZ3aKfNkdlYk54GMVYsJniNqy43bScn8aKKhbo6aW/8AXc//2Q==", "wallpaper/et5t_sakura.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDs5IA3aoBCy8VcN5bt0f8ASqd9qVvb27yFgu1c8kCm6llZlqnd3RHKqqAOpFZlzhmYncAo6rVP+171pTJJJbeWVyFXk/WqVxqTz3HkqkiggEOBlTmsXf4joTsrGhY3E10ZhI5AQkALxn8etKsgu7WaOeONk37SCvUUUVnJiiRiK3hhPlWsKY9F6/X1pLhVj05p41VWZyp2gAYx7UUUN6GjP//Z", "wallpaper/et5t_star_camp.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDhrUDPKg5GOavjTVMRkVWZAOT6VXhFsp5mGa0Le8htwVWXfuH3R0P516KSsc61djNlsypzjANV3gPYVrWztJIFnVEDg7SPmA96SWAxCVbvzDtHDRjCg9vrWM61OKNlRkYURy2KlY4U4+lFFYybEhYpHjyEYjI696kkuJWjALkgDgGiis5Fpn//2Q==", "wallpaper/et5t_sand_drift.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCO3td3atW107cRleKqw6naIPljkYj2xU02tqsR3Zh2jdheS3t+NRWxrekUdNPCW1kzais0CbCOKlFkgQuFVQvdua41fEuoJCs0rxKjkjZ/Ef19KnTU3uZHg+0yqChcuTlCPTPY1xVHVtdnTCMXojNWQogKhfxFULlmu5WeV2BPHynGKKKqG4qmxPbWkSr0Zto43HNOkwF8gKqx4zgDGaKKUnqOK90//9k=", "wallpaper/et5t_dune_rally.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC5Ba+1aEFnntSx3NhGcNOtXBf2scDyrkqik5IwD7ZNKpi49DSGGl1HwWikcYI6cVcitlBHy8+9efJqupiR57KWUvIWdYlXagJ55zWla6xrSqz3Lr8y8LkZB/KuepU8zeNPsZct3KXH3QR0IFTSu7RLJJIznPRjkUUVgkkkbN3bFSaVUkKyMMdhTnMjlczS/MP71FFDQ0f/2Q==", "wallpaper/et5t_rally_track.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDctLJ1wGAwfQ9K04bdYkLOxCDnc2OlYUHiRZjstLJmkIzknI/SqurDVbyCSe6cJbxDIjTjOa0qVkKFNvYvat4st4Iyump58uBtcjgfhXEX9/dapcMZ5XkzycDPTmrKSpAsIM4ZnXBjEYZR7mr1vPMJ0YQRx24JLK6DJ44x3Fc0p32N1SXUW2naGzLRKqE8/KMCoZJp7lvIkuJfLPJAPX60UVlE1ew5IIbVcwxqDnqeTUM0j7c7jnZu/XFFFDA//9k=", "wallpaper/et5t_rally_paddock.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwChb2ue1a1rpu8jK8Vmw6tZwKSySkj/AGcVZXxQzQsbS2UFR3OfpW9bFWXuo0p0V1Z0EOmxqu1sY/WnPHY26F3miTHTLAn8hXHtq17cmF7u4jQz5TGPTPYex61UluokuhAxlmBY+YN+Ao7/AHe9cUpTb1Z1KyWxTnY20qQR42kBssAT09acLqXyJUz8rDkUUUQ+Ey+0UYIFchpGdyvTLHinyTO2VzgY7d6KKuZnHY//2Q==", "wallpaper/et5t_snow_plain.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDagtRgcVfhswcZFJC4A4Q0l/qTWFlJcsqBVwBnPUnArec5PYUIRW5dhjibcisrFTggc4qb7OApbAUD1rz+LXru21Rrm6uo9lxhHEXcjpWxFqMF9L5MdxcGRhu2tjp+dc7i29zfm8i2sr9jihlEoxINwPY80UV2HKyCXS7CUfvLSFvqgqe3sbWGM+VAiZ4O0YzRRUy2Kjuf/9k=", "wallpaper/et5t_ice_lake.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDItbDeQDjpmpzp6rJyRj9afCwx0NWnuo7SBp3hBC+rf/Wr0ZJrVs5oq+lyEW6ocRRZGOpHNRNZuxJCde55pLTVJk2N/orxMSzLvIJz6HHFXYdb+2SvBaQ26yIMnfuasFWhfQ2+rpasw45XGADVh5Ha1YFjg+lFFdb2OVblZNoThF49qs2TMlxuU4OO1FFc9jdM/9k=", "wallpaper/et5t_rainforest.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCh4bUNMp8zGcZWtrVrnyYnjjIyev8A+r+tc3oUjLcBeB7npWlrJkU/MykY7HrWFtBK/Qdp1xFaOtwSXkYdT61l6zficlS/3R8q9cDsf1pu9oY4zLLDtmXBUMc5z2qg8Uc8zLC29gCSzYCge5zUtJPcuUZJFm0+SRHU84zWrq7ltPJIH3aKKqGwkYUNlE7DzS8mF/ibNNlc4aFQFRRwFGKKKlvUo//Z", "wallpaper/et5t_canyon.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCWC0yOlaNvYbsfLVBdetY3CpbMRnG4tx/Kp38WW0KEJbMZcfKu4HmqqYpv4UXDDW+Jmvb20TO0SsrMn3gOoqeSK3tYjLO6RoP4nNcN/bOoy3sd+80EDyqY8KdpwDnAHOao3M8txL5cdyzjlizH5QPrnrXLOTb3OqMElsU4FMrqHZjn3qxLGkUT7V68UUUPcUFpciisoc7m3uQCRvYmmzuXXyzgIOwGKKKT3KtaJ//Z", "wallpaper/et5t_volcano.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDEgtsjpV2K0Ru2fpWKdXfzMgqqDouMitCHxEwA2WkZPryAadWc0vdRpShBv3mXxp4kZkBGV/hUZIpv9kSDc6qq4/vnJ/KqA1K9e5S8eaCJpVMZA4OPQDnNVbm/u5mMK3zsuCWOQFA/A1xy9o3ozsXs0tjIgiVsZzU8nyRnb9KKK6OpyLYYsK5+Ys2BxuOaa8jMuzgKOwFFFJ7jWx//2Q==", "wallpaper/et5t_aurora.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDg47VjHu9eK0I9JkSBZZUO1vu8ferTsrbZGFcI47ZHQ1olLiSNFec7R8q4Tn6Cuu9uhy3qdEc7JaIrFmXLEDAHQfjVO4iyCSwx/dUcVr3EUxvGiheJRGctvbn68dqelpb3Mjp8skijccEhEH1P8qzlVhexccPUa5mzrtN0i0aFXcOxx0LUupaTayIGBlTZyAjkUUVg23KzOpJJHPGwtYZnYRBm9X+bP51Tnmd90ZwFAzgDFFFdNkrGTbP/2Q==", "wallpaper/et5t_galaxy_peak.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDibUDgNyvcVoSWAFv5qKpRjjOehqtaeVI4VA2fpWtgW1uzNuIbgL6mt2upETFltCjEVVeLHatm3Mk0cjEWzKSAPn6EVFcrCsgjXY0hGcBs/rip9pDa5XspbooQSyKnDsPxqUfvVPmfN9SaKKxbLiRuqqwVVUD6UpkIUkBR9Biiikxo/9k=", "wallpaper/et5t_lake_mist.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDore2UCrq+Qg5Zc+g5NYEEsaAb5CxHqxP86tLqFvEjMdoAGSTU1Ls6Y2NT7fAJWjhjMrqPmxgYrldendrmV5JVijfgqDkkjtWc+s30t7/aiSQ2ygmIZGCVzxxzkmqk9ylzctI/zRElncn5mPbmsZpXLQ77RLn71RLPLM5EjkqATt7UUV01zmolCGPz2PnO7qGyFJ4p9zISojwNtFFYy3NY7H//2Q==", "wallpaper/et5t_bamboo.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBfD1osm0HcR6HnBrTn2W12d/JycH61j6HdeW6qTjmp9fu4UWQOwLSjao9D1rkjTV7shdi/Pp8CR/abgEk/dTOffmsTUJPODAyEAAjaOAuKrW+tobgRXlxcSEoAASu3P58VTvbiG4meO1aRpM5bPI/QVPs7Fyi+hDb3U0XlvGxQkc4q/wDapbiNBcES9G+cZ5oopybWxUSTyoAA/wBngJxnmMelMnvJUhwgRB1wqgdvaiiqi3cpn//Z", "wallpaper/et5t_maple.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDu5IkB5wBWPrU9pHbeVmOR26Kea56PVGZ9pZnJ4XOTUU3mSsZJVZFUbwTwc+mK5KlR8vu6ndSpLm9/Qr3TyNJ5rRx8dAOP0rMnaKThAWkJwIyM5NSzzzb42m8lBIpVfmIIOc8Utvd2e8R7UEgG4zBsjjtmsJQcdVqdnt76bIuW6Jb58tRnHU8mppmJjcHuO3H8qKK6qhxU9jNOkWrndIZXI6bnzSPaxBdoXAxRRWM2zanFa6H/2Q==", "wallpaper/et5t_lavender.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDSitCQPlq7DY88rXPp4mlXjZbgj1Y1P/wlFwYXZUt2UKcg9Pxya2nXmzSNGKOmjs0FWEtlAyFH/Aq4uy13UobRIlVcZJLbg3BOeOakbxPdKH23KFkHzqo5GTjpXLOUm9zdRS2OIt7uYnlga0kcXSBJ0RlHoMfyoorZ9TKGu5KYoI1AWBMA45J/xpzzCzUvbwQo5HLbeaKK5pvU0XU//9k=", "wallpaper/et5t_sunflower.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC7BZ9OK0bbTixBKkL3NVf7YkReIYEHbfJn+QpreIZMHY8Ix1IHH6mtZZlCWkNfQwjhWviNpFiV0tHcgtkouOSKsH7NbfeeGLHdiC1cVPPqV/qIuGv4UFueE6mPI5yB6+9JdTwzSMljJK0kWGldiNhB989f8a5q2Jkl7m/U6oUFa7KUBMrFGPH05pqW4ub/AGGSSMKMfIeo9wciiiuWktWadDQbS7O0RmWLzHbktKd2T9On6VmXE0kp2E7VXkBRgUUUm9TSWx//2Q==", "wallpaper/et5t_port.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBtvb7scVqW1huxlay7PUXk/wBRage8j4FSvqOp/ZpZZPLtUjGcDBLH0FXXxUlpFGtLDp6tm7FBbgsodSy9QD0qGa9soULPLGAuMgEE85/z+Nccl3cyyxz3Uke2ZdjK0hBOOwx7VIlxpyyvFFaxYKkl2O4D6kmuCrzN/EdkOVdDNiuZh0cj6VZluZPsbqTu3jBJoorrrI46D3KUNrEdpfc+Om5icVNbTEX6ptTZHyF28ZoorCrszaluj//Z", "wallpaper/et5t_airport.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC9b2uccVqW9iDjisyPXLGPpvY+y4/nUjeI+P3KxxjsZG6/QVM685fCjeFGMd2bKLbLdLalv3pXcFI6j29atLDF1BQdsk155c6hdXWotdNqSo0DEKFH+rHcdv51PBfx3sz+WZCI2AZpGyGJ54rCbfc2jG/kYscrjpiq07ySXW7zGU4x8veiitznb0FitYlJO3cc5yxzzWrpv+sI7UUVFT4WaUviR//Z", "wallpaper/et5t_oldtown.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwBbe29q07Wx3kcVNa2vAPFGoarHYDyLdPNnZfvKRhPTNFbE9ImtKhbVlDXLqGNTYxq7T7lycAKO+Ca5G93SMI41AWI580dzjnFWb65cpPLdEkP1Iwxzn8uaa+pxfZ0ggCvHIf8AVqvI45+g/GuWfMndanSuXZhNqt7dbmlmYAjBVSQuPpVyG2jliXzMkMpyucDp7UUVU9ETDVmf9jhAG5S+OBvOasxYS2fYqrgjoMUUUMIn/9k=", "wallpaper/et5t_future_city.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDz5YgehFTR27N0FacNkuRuxk/ia1ltLaG0MrbmI6KByT6V6vLGKvI51GUtEYdtpzzMF2kZ6HHera6bGkj+YjgBOVx3x649amt7m5jniuWNsm8Fdrnr+HOatLexXUsiXEqFljL7uNowRx9eaj61Svyobw0lHmkzIhvJIkeRVXchwCQe4psFzNcITPIzgK2BnGOPaiisY6y1NpaKPoZ8a72G9mYAdCaWWRiNnAUdgMUUVyl9D//Z", "wallpaper/et5t_sea_bridge.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCSG1zjir0NlntRb3ln3bP0Bq8mpWUSFyeF68VdTF9ky4Ybu0OSyEcTPtztUkVIlvE8ayKN25QcAVk2/iaGUSLcW8oVi2x9vAXtmtSy1q0a0dIWQiPgHcOOehriq1Z9TohBdDz/AM+QfxH8zTnZpYmV2YgjkZooroRkyulvEo2qpAHYMa2tFtIEikxGvzdcjNFFY4jSBrh175//2Q==", "wallpaper/et5t_island_palm.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC3FbH0q5BbHPSrsd5Y/wAIDf7qE1Dq169vZiS0hALttBk4ycdAK9Gddpao4IU03ZO5zV9bRvcNcQ3KhDxjBJP5/SqF88IgVJFRDksMjlycD8BTmNwbporpoYRKuT8xB45JGKhv7FZXJjvFlO3PlrnK49Se1ePVevqejGDSOkbUpklWGFIogw+8q89ffNVbwNfALdyyyqnKhnPBA60UUJuUtSoxUY6IoR6TaS5kYSbkB24kPFUWijV5ERAo7kdW+pooonuVHY//2Q==", "wallpaper/et5t_desert_highway.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCeK1HpV2Gzz/DVddXskHyQyv8AQVMviBFGVsnwO7NitJ4xP4UXDByW5pQ2XqKuR2Y7gVx0Pie6We6liFttdwAGlyFxTh4pvJpXjiuYg6jJG3jHse9clSc2zeEIoxLWR5X2sxHyk5FSIhb5mkdhzlSeDRRUPqX2G+TCoO2GMf8AARR5YWIsGYZ9+lFFMVj/2Q==", "wallpaper/et5t_snow_rally.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCeG16cVoW9luIGKfLc2VnsPmLMr8hU5Zh9O1Q3El/NA8/NpaqoOBjcT9a7pVl0OWNJ9SU3lnbvKkrBTCRkeuehFZ9xqd3qBkgsIhBCy4yeC341hR+YurF7i6DFQDs4wRz19RxXQafqUWpTSC0iZnjXlhwPoK55VE3Y6FCyuNt9trZrPFGm9jzkZpZLi4vJVhuJnZCBkDA/lRRVQRMi4mgaY4SWa3EzY4LnOKvxQpFFthHlqOirwKKKze5aP//Z", "wallpaper/et5t_sunset_bridge.min.b64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC7a6azgHbxV+HSgDll4qCz1yKeXbYwFwvVn4Ap2sXVwqE/a0RiM7VH+f1rGeMqSlypWOuGFhFX3J2Sxt92+WP5Oo6n/wDXWXc6zaRkvtDFfupuAwff1P8AKudN5cu/2qVoljOY2Mh5Pp9TVSW5jZz5a/uxn5+7Gna71dwbUVorGmt7NBbusW1VjHCgYFUpLmaZ28xyT60UVckuZsxg3ZGWimeRvOd3VMsFJ4zSMTiiirWxmz//2Q=="};
         // --- High-Speed Wallpaper Engine with IndexedDB Local Caching (Optimized for China Network) ---
         const WP_DB_NAME = 'bcos_wp_cache_v2';
         const WP_STORE = 'blobs';
@@ -886,17 +1456,17 @@
 
         // --- 壁纸主题适配 (2026-12-23): 每张壁纸一套玻璃色调/文字对比, 切换壁纸同步切换 ---
         const WP_THEMES = {
-            snow:   { glass:'34,30,46',    glassA:0.30, tint:'255,244,230', border:'255,236,214', accent:'#ffc48c', text:'#ffffff', sub:'rgba(255,240,224,0.82)' },
-            coast:  { glass:'46,28,24',    glassA:0.32, tint:'255,214,170', border:'255,205,160', accent:'#ffb066', text:'#ffffff', sub:'rgba(255,232,214,0.85)' },
-            city:   { glass:'10,14,38',    glassA:0.42, tint:'150,190,255', border:'140,200,255', accent:'#6ee7ff', text:'#f2f7ff', sub:'rgba(190,220,255,0.82)' },
-            sakura: { glass:'58,34,48',    glassA:0.30, tint:'255,214,228', border:'255,205,224', accent:'#ffb7d1', text:'#ffffff', sub:'rgba(255,236,244,0.88)' },
-            sand:   { glass:'62,38,18',    glassA:0.34, tint:'255,220,170', border:'255,210,150', accent:'#ffbe78', text:'#ffffff', sub:'rgba(255,238,214,0.88)' },
-            rally:  { glass:'30,34,44',    glassA:0.38, tint:'255,200,170', border:'255,190,160', accent:'#ff9d6e', text:'#ffffff', sub:'rgba(255,230,214,0.86)' },
-            forest: { glass:'14,40,30',    glassA:0.38, tint:'190,240,205', border:'170,230,190', accent:'#8fe3ae', text:'#f2fff6', sub:'rgba(205,245,220,0.86)' },
-            ice:    { glass:'24,44,66',    glassA:0.36, tint:'205,235,255', border:'190,225,255', accent:'#a8dcff', text:'#ffffff', sub:'rgba(220,242,255,0.88)' },
-            field:  { glass:'52,42,16',    glassA:0.34, tint:'255,240,190', border:'255,230,170', accent:'#ffd76e', text:'#ffffff', sub:'rgba(255,246,214,0.88)' },
-            dusk:   { glass:'36,26,58',    glassA:0.38, tint:'255,205,190', border:'240,200,220', accent:'#ffb59d', text:'#ffffff', sub:'rgba(255,232,224,0.86)' },
-            star:   { glass:'8,14,40',     glassA:0.40, tint:'170,200,255', border:'160,190,255', accent:'#9db8ff', text:'#f4f7ff', sub:'rgba(200,216,255,0.84)' }
+            snow:   { glass:'34,30,46',    glassA:0.66, tint:'255,244,230', border:'255,236,214', accent:'#ffc48c', text:'#ffffff', sub:'rgba(255,240,224,0.82)' },
+            coast:  { glass:'46,28,24',    glassA:0.66, tint:'255,214,170', border:'255,205,160', accent:'#ffb066', text:'#ffffff', sub:'rgba(255,232,214,0.85)' },
+            city:   { glass:'10,14,38',    glassA:0.66, tint:'150,190,255', border:'140,200,255', accent:'#6ee7ff', text:'#f2f7ff', sub:'rgba(190,220,255,0.82)' },
+            sakura: { glass:'58,34,48',    glassA:0.66, tint:'255,214,228', border:'255,205,224', accent:'#ffb7d1', text:'#ffffff', sub:'rgba(255,236,244,0.88)' },
+            sand:   { glass:'62,38,18',    glassA:0.66, tint:'255,220,170', border:'255,210,150', accent:'#ffbe78', text:'#ffffff', sub:'rgba(255,238,214,0.88)' },
+            rally:  { glass:'30,34,44',    glassA:0.66, tint:'255,200,170', border:'255,190,160', accent:'#ff9d6e', text:'#ffffff', sub:'rgba(255,230,214,0.86)' },
+            forest: { glass:'14,40,30',    glassA:0.66, tint:'190,240,205', border:'170,230,190', accent:'#8fe3ae', text:'#f2fff6', sub:'rgba(205,245,220,0.86)' },
+            ice:    { glass:'24,44,66',    glassA:0.66, tint:'205,235,255', border:'190,225,255', accent:'#a8dcff', text:'#ffffff', sub:'rgba(220,242,255,0.88)' },
+            field:  { glass:'52,42,16',    glassA:0.66, tint:'255,240,190', border:'255,230,170', accent:'#ffd76e', text:'#ffffff', sub:'rgba(255,246,214,0.88)' },
+            dusk:   { glass:'36,26,58',    glassA:0.66, tint:'255,205,190', border:'240,200,220', accent:'#ffb59d', text:'#ffffff', sub:'rgba(255,232,224,0.86)' },
+            star:   { glass:'8,14,40',     glassA:0.66, tint:'170,200,255', border:'160,190,255', accent:'#9db8ff', text:'#f4f7ff', sub:'rgba(200,216,255,0.84)' }
         };
         function applyWallpaperTheme(cur) {
             const t = WP_THEMES[(cur && cur.theme) || 'snow'] || WP_THEMES.snow;
@@ -911,6 +1481,7 @@
             s.setProperty('--wp-accent', t.accent);
             s.setProperty('--wp-text', t.text);
             s.setProperty('--wp-text-sub', t.sub);
+            const tn=document.getElementById('car-theme-name'); if(tn) tn.textContent=(cur&&cur.themeName)||(cur&&cur.name)||'';
         }
         function applyCurrentWallpaper() {
             const mode = localStorage.getItem('car_wp_mode') || 'slideshow';
@@ -945,7 +1516,7 @@
                 layer.style.backgroundImage = `url("${wpBlobCache[cur.file]}")`;
                 layer.classList.add('active');
                 syncAmbientWallpaper(layer.style.backgroundImage, cur);
-                updateWallpaperBadge(`🖼️ ${cur.name}`);
+                updateWallpaperBadge(`🖼️ ${cur.themeName || cur.name}`);
                 highlightActiveThumbnail();
                 wpPreloaded.add(cur.file);
                 preloadNextWallpaper();
@@ -984,7 +1555,7 @@
                     layer.classList.remove('wp-loading');
                     layer.classList.add('active');
                     syncAmbientWallpaper(layer.style.backgroundImage, cur);
-                    updateWallpaperBadge(`🖼️ ${cur.name}`);
+                    updateWallpaperBadge(`🖼️ ${cur.themeName || cur.name}`);
                     highlightActiveThumbnail();
                     return;
                 }
@@ -995,7 +1566,7 @@
                     layer.classList.remove('wp-loading');
                     layer.classList.add('active');
                     syncAmbientWallpaper(layer.style.backgroundImage, cur);
-                    updateWallpaperBadge(`🖼️ ${cur.name}`);
+                    updateWallpaperBadge(`🖼️ ${cur.themeName || cur.name}`);
                     highlightActiveThumbnail();
                     wpPreloaded.add(cur.file);
                     preloadNextWallpaper();
@@ -1007,7 +1578,7 @@
                         layer.classList.add('active');
                         syncAmbientWallpaper(layer.style.backgroundImage, cur);
                     }
-                    updateWallpaperBadge(`🖼️ ${cur.name}`);
+                    updateWallpaperBadge(`🖼️ ${cur.themeName || cur.name}`);
                 };
                 img.src = cur.file;
             });
@@ -1020,7 +1591,7 @@
             layer.classList.remove('wp-loading');
             layer.classList.add('active');
             syncAmbientWallpaper(layer.style.backgroundImage, cur);
-            updateWallpaperBadge(`🖼️ ${cur.name}`);
+            updateWallpaperBadge(`🖼️ ${cur.themeName || cur.name}`);
             highlightActiveThumbnail();
             wpPreloaded.add(cur.file);
             preloadNextWallpaper();
@@ -1140,7 +1711,7 @@
                 const thumbSrc = wpBlobCache[w.file] || WP_PLACEHOLDER[w.file] || w.file;
                 return `<div class="car-wp-item ${isActive ? 'active' : ''}" onclick="selectWallpaperByIdx(${idx})">
                     <img src="${thumbSrc}" alt="${w.name}" loading="lazy">
-                    <div class="label">${w.name}</div>
+                    <div class="label">${w.name}<br><span style="opacity:.75;font-size:.85em">${w.themeName || w.name}</span></div>
                     ${isActive ? '<span class="badge">当前</span>' : ''}
                 </div>`;
             }).join('');

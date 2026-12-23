@@ -204,6 +204,7 @@
             if (intvSelect) intvSelect.value = intv;
 
             renderWallpaperUI();
+            fetchWallpaperManifest(false); // 弹窗打开时实时重拉 manifest
             const modal = document.getElementById('car-wallpaper-modal');
             if (modal) modal.classList.add('active');
         }
