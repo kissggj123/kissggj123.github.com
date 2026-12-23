@@ -193,7 +193,7 @@
             const dimVal = document.getElementById('wp-dim-val');
             if (dimVal) dimVal.textContent = dim + '%';
 
-            const blur = localStorage.getItem('car_wp_blur') || '1';
+            let blur = localStorage.getItem('car_wp_blur'); if (blur === null || blur === '1') { blur = '0'; localStorage.setItem('car_wp_blur','0'); }
             const blurSlider = document.getElementById('slider-wp-blur');
             if (blurSlider) blurSlider.value = blur;
             const blurVal = document.getElementById('wp-blur-val');
@@ -604,98 +604,28 @@
             }
         }
 
-        // --- Slide to Unlock Gesture ---
+        // --- Swipe-up to Unlock (no slider bar) ---
         function initSlider() {
-            const track = document.getElementById('car-track');
-            const thumb = document.getElementById('car-thumb');
-            if (!track || !thumb) return;
-
-            let isDragging = false;
-            let startX = 0;
-            let currentX = 0;
-            let maxSlide = 0;
-
-            const onStart = (clientX) => {
-                isDragging = true;
-                startX = clientX;
-                maxSlide = track.clientWidth - thumb.clientWidth - 8;
-                thumb.style.transition = 'none';
-            };
-
-            const fillEl = document.getElementById('car-slider-fill');
-            const textEl = track.querySelector('.car-slider-text');
-
-            const onMove = (clientX) => {
-                if (!isDragging) return;
-                const deltaX = clientX - startX;
-                currentX = Math.max(0, Math.min(deltaX, maxSlide));
-                thumb.style.transform = `translate3d(${currentX}px, 0, 0)`;
-
-                if (maxSlide > 0) {
-                    const progress = currentX / maxSlide;
-                    if (fillEl) fillEl.style.width = `${Math.min(100, Math.max(0, progress * 100))}%`;
-                    if (textEl) textEl.style.opacity = `${Math.max(0, 1 - progress * 1.6)}`;
-
-                    if (progress > 0.70) {
-                        isDragging = false;
-                        thumb.style.transform = `translate3d(${maxSlide}px, 0, 0)`;
-                        if (fillEl) fillEl.style.width = '100%';
-                        if (textEl) textEl.style.opacity = '0';
-                        unlockScreen();
-                    }
-                }
-            };
-
-            const onEnd = () => {
-                if (!isDragging) return;
-                isDragging = false;
-                thumb.style.transition = 'transform .28s cubic-bezier(0.2, 0.9, 0.3, 1)';
-                thumb.style.transform = 'translate3d(0, 0, 0)';
-                if (fillEl) {
-                    fillEl.style.transition = 'width .28s cubic-bezier(0.2, 0.9, 0.3, 1)';
-                    fillEl.style.width = '0%';
-                    setTimeout(() => { if (fillEl) fillEl.style.transition = 'none'; }, 300);
-                }
-                if (textEl) {
-                    textEl.style.transition = 'opacity .28s ease';
-                    textEl.style.opacity = '1';
-                    setTimeout(() => { if (textEl) textEl.style.transition = 'none'; }, 300);
-                }
-            };
-
-            let touchStartY = 0;
-            thumb.addEventListener('touchstart', (e) => {
-                if (e.touches && e.touches[0]) {
-                    if (e.cancelable) e.preventDefault();
-                    onStart(e.touches[0].clientX);
-                }
-            }, { passive: false });
-
+            let startY = null, startX = null;
             window.addEventListener('touchstart', (e) => {
-                if (e.touches && e.touches[0]) {
-                    touchStartY = e.touches[0].clientY;
-                }
+                if (e.touches && e.touches[0]) { startY = e.touches[0].clientY; startX = e.touches[0].clientX; }
             }, { passive: true });
-
             window.addEventListener('touchmove', (e) => {
-                if (isDragging && e.touches && e.touches[0]) {
-                    if (e.cancelable) e.preventDefault();
-                    onMove(e.touches[0].clientX);
-                    return;
-                }
-                // Allow unhindered native touch scrolling in any scrollable card, modal, or list
-                if (e.target.closest('.car-modal, .car-wp-grid, input, textarea, select')) {
-                    return;
-                }
-                // Disallow dragging/pulling non-scrollable parts of the lockscreen on iOS
+                if (e.target.closest && e.target.closest('.car-modal, .car-wp-grid, input, textarea, select')) return;
                 if (e.cancelable) e.preventDefault();
+                if (startY === null || !e.touches || !e.touches[0]) return;
+                const dy = e.touches[0].clientY - startY;
+                const dx = Math.abs(e.touches[0].clientX - startX);
+                if (dy < -70 && dx < 80) { startY = null; unlockScreen(); }
             }, { passive: false });
-            window.addEventListener('touchend', onEnd);
-            window.addEventListener('touchcancel', onEnd);
-
-            thumb.addEventListener('mousedown', (e) => onStart(e.clientX));
-            window.addEventListener('mousemove', (e) => onMove(e.clientX));
-            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchend', () => { startY = null; });
+            let mouseY = null;
+            window.addEventListener('mousedown', (e) => { mouseY = e.clientY; });
+            window.addEventListener('mousemove', (e) => {
+                if (mouseY === null) return;
+                if (e.clientY - mouseY < -70) { mouseY = null; unlockScreen(); }
+            });
+            window.addEventListener('mouseup', () => { mouseY = null; });
         }
 
         // --- Auto Hide Inactive Controls & OLED Protection ---
@@ -778,7 +708,7 @@
         document.addEventListener('click', (e) => {
             const root = document.getElementById('bcos-car-lockscreen') || document.getElementById('car-root');
             if (!root || !root.contains(e.target)) return;
-            if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('#car-track') || e.target.closest('.car-modal') || e.target.closest('.clickable')) return;
+            if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('.car-modal') || e.target.closest('.clickable')) return;
             const now = Date.now();
             if (now - lastTap < 350) {
                 // Double tap opens menu
@@ -808,16 +738,6 @@
             window.scrollTo(0, 0);
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
-            const thumb = document.getElementById('car-thumb');
-            if (thumb) {
-                thumb.style.transition = 'transform .28s cubic-bezier(0.2, 0.9, 0.3, 1)';
-                thumb.style.transform = 'translateX(0px)';
-            }
-            const fillEl = document.getElementById('car-slider-fill');
-            if (fillEl) { fillEl.style.transition = 'width .28s ease'; fillEl.style.width = '0%'; }
-            const track = document.getElementById('car-track');
-            const textEl = track ? track.querySelector('.car-slider-text') : null;
-            if (textEl) { textEl.style.transition = 'opacity .28s ease'; textEl.style.opacity = '1'; }
         }
         function closeModalOnBg(e) {
             if (e.target.classList.contains('car-modal-overlay')) {
@@ -835,7 +755,7 @@
             const isMin = root.classList.toggle('car-minimalist-mode');
             localStorage.setItem('car_minimalist_mode', isMin ? 'true' : 'false');
             updateMinimalistButtonState(isMin);
-            showToast(isMin ? '✨ 已开启极简锁屏模式 (双击时钟或滑动唤醒菜单)' : '🚗 已切换回标准座舱锁屏模式');
+            showToast(isMin ? '✨ 已开启极简锁屏模式 (双击或上滑唤醒菜单)' : '🚗 已切换回标准座舱锁屏模式');
         }
 
         function applyMinimalistMode(enabled) {
@@ -1075,7 +995,7 @@
             // Initialize dimmer and blur from storage
             const dim = localStorage.getItem('car_wp_dim') || '15'; // 极简座舱壁纸为主, 默认少压暗
             updateWallpaperDim(dim);
-            const blur = localStorage.getItem('car_wp_blur') || '1';
+            let blur = localStorage.getItem('car_wp_blur'); if (blur === null || blur === '1') { blur = '0'; localStorage.setItem('car_wp_blur','0'); }
             updateWallpaperBlur(blur);
             updateLockscreenAvatar();
 

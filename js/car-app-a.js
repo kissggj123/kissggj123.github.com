@@ -1719,12 +1719,12 @@
             const overlay = document.getElementById('car-wallpaper-overlay');
             const lbl = document.getElementById('wp-dim-val');
             if (lbl) lbl.textContent = pct + '%';
-            if (overlay) overlay.style.background = `rgba(5, 8, 17, ${pct / 100})`;
+            if (overlay) { const a = pct / 100; overlay.style.background = `linear-gradient(180deg, rgba(5,8,17,${a}) 0%, transparent 22%, transparent 78%, rgba(5,8,17,${a}) 100%), linear-gradient(90deg, rgba(5,8,17,${a * 0.8}) 0%, transparent 42%)`; }
             localStorage.setItem('car_wp_dim', pct);
         }
 
         function updateWallpaperBlur(val) {
-            const px = parseInt(val, 10);
+            const px = Math.round(parseFloat(val) * 10) / 10;
             const overlay = document.getElementById('car-wallpaper-overlay');
             const lbl = document.getElementById('wp-blur-val');
             if (lbl) lbl.textContent = px + 'px';
