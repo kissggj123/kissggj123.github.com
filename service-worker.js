@@ -11,7 +11,7 @@
  * ========================================================================= */
 'use strict';
 
-const VER = 'v9.4.34.9760-shell23';
+const VER = 'v9.4.35.9761-shell24';
 const CACHE_NAME = 'bunny-car-' + VER;
 const RUNTIME_CACHE = 'bunny-car-rt-' + VER;
 const OVERRIDE_CACHE = 'bunny-cc-overrides-v9';   /* 沿用旧热更新缓存（永不自动清除） */
