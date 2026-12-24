@@ -551,7 +551,11 @@
             const m = String(now.getMinutes()).padStart(2, '0');
             const s = String(now.getSeconds()).padStart(2, '0');
             const clockEl = document.getElementById('car-clock');
-            const clockHtml = `<span class="car-clock-num">${h}</span><span class="car-clock-colon">:</span><span class="car-clock-num">${m}</span><span class="car-clock-sec"><span class="car-clock-colon">:</span>${s}</span>`;
+            const isXmas = document.documentElement.dataset.wpTheme === 'et5t_christmas_home';
+            const xmasSep = '<span class="car-clock-xmas-sep"><i class="xmas-snow">❄</i><i class="xmas-bell">🔔</i></span>';
+            const clockHtml = isXmas
+                ? `<span class="xmas-santa-hat"><i></i></span><span class="car-clock-num">${h}</span>${xmasSep}<span class="car-clock-num">${m}</span><span class="car-clock-sec">${xmasSep}<span class="car-clock-num">${s}</span></span>`
+                : `<span class="car-clock-num">${h}</span><span class="car-clock-colon">:</span><span class="car-clock-num">${m}</span><span class="car-clock-sec"><span class="car-clock-colon">:</span>${s}</span>`;
             if (clockEl && clockEl.innerHTML !== clockHtml) clockEl.innerHTML = clockHtml;
 
             // OLED Anti-Burn-In: periodic discrete micro-shift (1-2px) at the start of each minute
@@ -664,7 +668,7 @@
         }
 
         // --- 顶栏/底栏自动隐藏: 无操作5秒淡出, 触摸/点击/滑动唤回 (默认开, 设置可关) ---
-        function autoHideBarsEnabled() { if(localStorage.getItem('car_autohide_v9759')!=='1'){localStorage.setItem('car_autohide_v9759','1');localStorage.setItem('car_autohide_bars','true');} return localStorage.getItem('car_autohide_bars') !== 'false'; }
+        function autoHideBarsEnabled() { if(localStorage.getItem('car_autohide_v9760')!=='1'){localStorage.setItem('car_autohide_v9760','1');localStorage.setItem('car_autohide_bars','true');} return localStorage.getItem('car_autohide_bars') !== 'false'; }
         function updateAutoHideButton() {
             const btn = document.getElementById('toggle-autohide-btn');
             if (btn) btn.textContent = autoHideBarsEnabled() ? '已开启 (5秒隐藏)' : '已关闭 (常显)';
